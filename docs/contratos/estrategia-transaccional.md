@@ -1,0 +1,30 @@
+# Estrategias transaccionales
+
+Este documento fija límites para las futuras implementaciones. No afirma que los flujos de negocio estén desarrollados.
+
+## Matrícula — propietario: Pedro
+
+1. Separar `validar` de `confirmar`; una validación no reserva cupo ni persiste matrícula parcial.
+2. Confirmar en una transacción local: bloquear/serializar al estudiante, validar período, grupos, sesiones y rubros; reservar cada cupo con `UPDATE grupo SET cupos_disponibles=cupos_disponibles-1 WHERE id_grupo=? AND cupos_disponibles>0`; crear cabecera, detalles y rubros; auditar; confirmar.
+3. Si cualquier reserva o escritura falla, rollback completo. Reservar múltiples grupos en orden ascendente para limitar interbloqueos. La consulta de matrículas confirmadas es de Pedro y solo expone filas comprometidas.
+
+## Oferta — propietario: Juan
+
+Las comprobaciones de horario consideran días con fechas reales comunes dentro de vigencias. Los intervalos son semiabiertos: `inicioA < finB && inicioB < finA`. Escrituras concurrentes deben serializarse por docente/espacio o revalidarse con bloqueo antes de confirmar.
+
+## Evaluación — propietario: Carlos
+
+`configuracion_evaluacion` conserva versiones históricas y es fuente autoritativa. Cambiar escala o componentes crea nueva configuración; nunca mutar versión usada por una nota. Una sola versión se marca activa por grupo. Sincronizar dentro de la misma transacción los campos heredados escala/versión de grupo. Antes de calcular nota final, seleccionar una versión única y comprobar que todos sus componentes previstos tienen nota válida; no mezclar componentes de versiones distintas. Calcular con `BigDecimal`, suma de pesos 100 y redondeo convencional a dos decimales. Publicar es una acción autorizada independiente. Rectificación conserva motivo, actor, autorización y valores; invalida/recalcula nota final, que vuelve a no publicada.
+
+## Caja y contabilidad — coordinador Carlos, comprobante Mateo
+
+1. Carlos determina UUID idempotente. Si ya existe: contenido igual retorna el resultado previo; contenido distinto responde conflicto y no sobrescribe.
+2. En una transacción local guardar movimiento de caja. Para una venta, debe ser `INGRESO`; invocar `EmisionComprobanteContract.emitir(UUID, comando)` para que Mateo guarde comprobante y líneas en esa misma transacción.
+3. Validar que el total de líneas del comprobante sea el importe y corresponda a la transacción UUID. Crear asiento y líneas con cuentas activas y mapeo vigente; validar que débitos y créditos coincidan.
+4. Auditar y confirmar solo al final. Falta de mapeo, comprobante incompatible, diferencia de totales, asiento descuadrado o fallo de persistencia provoca rollback integral.
+
+Mateo no inicia ni confirma una transacción independiente. No se usa llamada remota, evento asíncrono ni transacción separada entre módulos. Totales y balance entre filas son validaciones del servicio, no CHECK ni triggers.
+
+## Base y API
+
+Las restricciones FK/UNIQUE/CHECK rechazan combinaciones imposibles. Se traducen a respuestas ProblemDetail sin filtrar detalles SQL. Para la lectura RF-26, usar transacción de solo lectura con un snapshot consistente y preservar las filas de matrículas/componentes aunque no haya calificación. Valores no publicados se mapean a `null`; publicado cero se conserva. Registrar hora e id de solicitud sin secretos.

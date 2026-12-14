@@ -1,0 +1,65 @@
+# Build outputs and local secrets
+target/
+build/
+out/
+dist/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+!/mvnw
+!/mvnw.cmd
+*.war
+.env*
+!.env.example
+application-local.properties
+application-secrets.properties
+/secrets/
+/credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.dump
+*.backup
+*.sqlite
+*.db
+credentials.json
+secrets.json
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*.orig
+*~
+
+# Eclipse / Spring Tool Suite
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+
+# Local editor settings (shared VS Code configuration remains versioned)
+.vscode/*.local.json
+
+# Operating system files
+.DS_Store
+Thumbs.db

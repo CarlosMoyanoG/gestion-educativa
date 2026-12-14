@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: gestion-educativa-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gestion_educativa}
+      POSTGRES_USER: ${POSTGRES_USER:-gestion_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gestion_dev_password}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  postgres-test:
+    image: postgres:16
+    container_name: gestion-educativa-postgres-test
+    profiles: [test]
+    environment:
+      POSTGRES_DB: gestion_educativa_test
+      POSTGRES_USER: gestion_test_user
+      POSTGRES_PASSWORD: gestion_test_password
+    ports:
+      - "127.0.0.1:${POSTGRES_TEST_PORT:-5434}:5432"
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+volumes:
+  postgres_test_data:
+    name: gestion-educativa_postgres_test_data
+  postgres_data:

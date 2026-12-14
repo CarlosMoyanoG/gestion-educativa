@@ -1,0 +1,36 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: gestion_educativa
+          POSTGRES_USER: gestion_user
+          POSTGRES_PASSWORD: gestion_dev_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gestion_user -d gestion_educativa"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Maven verify
+        env:
+          TEST_DB_URL: jdbc:postgresql://localhost:5432/gestion_educativa
+          TEST_DB_USER: gestion_user
+          TEST_DB_PASSWORD: gestion_dev_password
+        run: bash ./mvnw --batch-mode --no-transfer-progress clean verify

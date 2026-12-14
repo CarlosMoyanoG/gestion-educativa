@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "PostgreSQL: iniciar", "type": "process", "command": "docker", "args": ["compose", "up", "-d", "postgres"], "problemMatcher": [] },
+    { "label": "PostgreSQL de pruebas: iniciar", "type": "process", "command": "docker", "args": ["compose", "--profile", "test", "up", "-d", "postgres-test"], "problemMatcher": [] },
+    { "label": "PostgreSQL: detener preservando datos", "type": "process", "command": "docker", "args": ["compose", "stop", "postgres"], "problemMatcher": [] },
+    { "label": "PostgreSQL de pruebas: detener preservando datos", "type": "process", "command": "docker", "args": ["compose", "--profile", "test", "stop", "postgres-test"], "problemMatcher": [] },
+    { "label": "Backend: ejecutar", "type": "process", "command": "./mvnw", "args": ["spring-boot:run"], "windows": { "command": ".\\mvnw.cmd" }, "problemMatcher": [] },
+    { "label": "Maven: clean verify", "type": "process", "command": "./mvnw", "args": ["clean", "verify"], "windows": { "command": ".\\mvnw.cmd" }, "problemMatcher": [] }
+  ]
+}
