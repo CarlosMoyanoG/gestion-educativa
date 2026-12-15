@@ -1,6 +1,6 @@
 # Backlog de requerimientos y criterios de aceptación
 
-Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #2 Carlos, #4 Juan y #5 Mateo. Las secciones RF son alcance y criterios del Issue asignado, no tareas para crear 34 Issues separados. RF-05 tiene avance parcial (código y pruebas unitarias); seguridad/auditoría productivas y pruebas PostgreSQL quedan pendientes. Los otros 33 RF permanecen pendientes. Una migración nueva requiere revisar datos existentes y coordinar con el propietario del esquema.
+Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #2 Carlos, #4 Juan y #5 Mateo. Las secciones RF son alcance y criterios del Issue asignado, no tareas para crear 34 Issues separados. RF-05, RF-22 y RF-23 tienen avance parcial: hay código y pruebas PostgreSQL, pero seguridad/auditoría productivas siguen pendientes de integración. Los otros 31 RF permanecen pendientes de implementación. Una migración nueva requiere revisar datos existentes y coordinar con el propietario del esquema.
 
 ## Issue RF-01 — Usuarios y perfiles
 
@@ -296,31 +296,31 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 - **Prioridad:** P0.
 - **Día objetivo:** Día 4.
 
-## Issue RF-22 — Registro de calificaciones
+## Issue RF-22 — Registro de calificaciones (avance parcial)
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-22; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Descripción:** Implementados endpoints y reglas básicas de registro, consulta y publicación de componentes; quedan pendientes los beans productivos de seguridad y auditoría. Véase [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
 - **Requerimientos:** RF-22, RN-02.
 - **Dependencias:** RF-05, RF-13.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /grupos/{id}/calificaciones (propuesta; alinear con convención API).
+- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; confirmar el resultado vigente con `mvnw clean verify` antes de integrar.
+- **Endpoints:** ver [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
 - **Paquetes autorizados:** calificaciones/**.
-- **Contratos que debe implementar:** UsuarioContexto, AuditoriaContract.
+- **Contratos consumidos:** SeguridadContract, UsuarioContexto, AuditoriaContract y asignación docente persistida; los beans productivos de seguridad/auditoría dependen de Pedro.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 3.
 
-## Issue RF-23 — Cálculo y publicación de nota final
+## Issue RF-23 — Cálculo y publicación de nota final (avance parcial)
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-23; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Descripción:** Implementados cálculo ponderado, invalidación, consulta y publicación de nota final con comprobación de vigencia. Queda pendiente la integración productiva de seguridad y auditoría. Véase [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
 - **Requerimientos:** RF-23, RN-02, RN-04.
 - **Dependencias:** RF-05, RF-22.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /grupos/{id}/notas-finales (propuesta; alinear con convención API).
+- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; confirmar el resultado vigente con `mvnw clean verify` antes de integrar.
+- **Endpoints:** ver [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
 - **Paquetes autorizados:** calificaciones/**.
-- **Contratos que debe implementar:** ConsultaAcademicaCompletaContract.
+- **Contratos consumidos:** SeguridadContract, UsuarioContexto y AuditoriaContract; beans productivos pendientes de integración por Pedro.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 4.
 
