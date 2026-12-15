@@ -1,6 +1,6 @@
-# Backlog para creación manual de Issues
+# Backlog de requerimientos y criterios de aceptación
 
-Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes aunque existan modelos o contratos. Una migración nueva requiere revisar datos existentes y coordinar con el propietario del esquema.
+Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #2 Carlos, #4 Juan y #5 Mateo. Las secciones RF son alcance y criterios del Issue asignado, no tareas para crear 34 Issues separados. RF-05 tiene avance parcial (código y pruebas unitarias); seguridad/auditoría productivas y pruebas PostgreSQL quedan pendientes. Los otros 33 RF permanecen pendientes. Una migración nueva requiere revisar datos existentes y coordinar con el propietario del esquema.
 
 ## Issue RF-01 — Usuarios y perfiles
 
@@ -58,17 +58,17 @@ Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes au
 - **Prioridad:** P0.
 - **Día objetivo:** Día 1.
 
-## Issue RF-05 — Versionado de evaluación y parámetros
+## RF-05 — Versionado de evaluación y parámetros (Issue #2; avance parcial)
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-05; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Descripción:** Implementado el versionamiento y sus rutas REST documentadas; falta integrar beans reales de seguridad/auditoría y completar pruebas PostgreSQL. Véase [detalle RF-05](../funcionalidad/RF-05-configuracion-evaluacion.md).
 - **Requerimientos:** RF-05, RNF-02.
 - **Dependencias:** RF-12, RF-22.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /grupos/{id}/configuraciones (propuesta; alinear con convención API).
+- **Pruebas realizadas:** 6 pruebas unitarias de creación, escala, suma de pesos, duplicidad, precisión y acta cerrada; 6/6 aprobadas. Pendientes: autorización/auditoría con contratos integrados, persistencia, historial y concurrencia PostgreSQL.
+- **Endpoints:** ver `docs/funcionalidad/RF-05-configuracion-evaluacion.md`.
 - **Paquetes autorizados:** calificaciones/**, configuracion/**.
-- **Contratos que debe implementar:** AuditoriaContract.
+- **Contratos consumidos:** SeguridadContract, UsuarioContexto y AuditoriaContract; los beans productivos de seguridad/auditoría dependen de la integración de Pedro.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 2.
 
@@ -502,6 +502,6 @@ Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes au
 
 ## Distribución preservada
 
-Pedro: RF-01, RF-02, RF-18, RF-19, RF-20. Carlos: RF-05, RF-22, RF-23, RF-24, RF-26, RF-27, RF-28, RF-29, RF-30. Juan: RF-04, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-33. Mateo: RF-03, RF-17, RF-21, RF-25, RF-31, RF-32, RF-34. RF-21 pertenece a Mateo; Carlos coordina la atomicidad financiera. No se crearon Issues.
+Pedro: RF-01, RF-02, RF-18, RF-19, RF-20. Carlos: RF-05, RF-22, RF-23, RF-24, RF-26, RF-27, RF-28, RF-29, RF-30. Juan: RF-04, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-33. Mateo: RF-03, RF-17, RF-21, RF-25, RF-31, RF-32, RF-34. RF-21 pertenece a Mateo; Carlos coordina la atomicidad financiera. Los cuatro Issues principales son #1 (Pedro), #2 (Carlos), #4 (Juan) y #5 (Mateo); no se crearon Issues adicionales por RF.
 
 **Primer trabajo recomendado:** Pedro inicia RF-01; Carlos RF-05; Juan RF-04; Mateo RF-03 y RF-17.

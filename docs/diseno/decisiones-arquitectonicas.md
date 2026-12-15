@@ -18,4 +18,4 @@ DA-07. Autorización centralizada por perfil y módulo. Auditoría de cambios en
 
 Todas las decisiones deberán quedar documentadas y relacionadas con los requerimientos correspondientes.
 
-Precisiones de preparaci?n: PostgreSQL 16; TIMESTAMPTZ/Instant para registros temporales; configuración evaluativa versionada; extensiones de FK compuestas para matrícula y evaluación. Son decisiones técnicas de preparaci?n y no citas literales de la SDD.
+Precisiones de preparación: PostgreSQL 16; TIMESTAMPTZ/Instant para registros temporales; configuración evaluativa versionada; extensiones de FK compuestas para matrícula y evaluación. Son decisiones técnicas de preparación y no citas literales de la SDD.

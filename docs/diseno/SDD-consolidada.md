@@ -2,7 +2,7 @@
 
 ## 1. Contexto y decisiones
 
-La solución es un monolito modular Java 21 / Spring Boot 4.1.3, PostgreSQL 16, JPA y Flyway. Cada entorno tiene una aplicación y una base relacional. Los módulos comparten contratos Java en `common.contract`; las entidades persistentes tienen un único paquete propietario. Los RF continúan pendientes.
+La solución es un monolito modular Java 21 / Spring Boot 4.1.3, PostgreSQL 16, JPA y Flyway. Cada entorno tiene una aplicación y una base relacional. Los módulos comparten contratos Java en `common.contract`; las entidades persistentes tienen un único paquete propietario. RF-05 cuenta con lógica de configuración versionada, pero su integración productiva sigue parcial por ausencia de los beans de seguridad y auditoría.
 
 ### Decisiones arquitectónicas (DA)
 
@@ -62,7 +62,7 @@ Los contratos son interfaces/DTO y no tienen beans productivos simulados. Consul
 
 ## 5. Integridad de evaluación y períodos
 
-`configuracion_evaluacion` es la fuente autoritativa e inmutable de escala, versión y componentes. Un índice único parcial permite una configuración `activa` por grupo. Una edición crea una versión nueva; no se alteran componentes históricos referenciados. Los campos heredados de escala/versión de `grupo` se conservan por compatibilidad; una futura escritura debe sincronizarlos en la misma transacción que cambia la configuración. No son fuente de verdad.
+`configuracion_evaluacion` es la fuente autoritativa e inmutable de escala, versión y componentes. Un índice único parcial permite una configuración `activa` por grupo. Una edición crea una versión nueva; no se alteran componentes históricos referenciados. Los campos heredados de escala/versión de `grupo` se sincronizan en la transacción que cambia la configuración. La implementación RF-05 bloquea la fila del grupo para serializar cambios, desactiva y vacía la versión anterior antes de activar la siguiente, y rechaza cambios con acta cerrada o notas asociadas hasta integrar rectificación RF-24. Los servicios reales de seguridad/auditoría siguen siendo una dependencia antes de exponer operaciones exitosas.
 
 Cada `calificacion` guarda `id_configuracion`; FK compuesta garantiza que coincide con la configuración del componente y el grupo. El servicio que calcula una nota final debe exigir que todos los componentes pertenezcan a la misma versión seleccionada. Una nota final nueva debe guardar grupo y configuración; acta guarda la versión cerrada. V4 completa una versión histórica solo si todas sus calificaciones indican la misma configuración; si no hay evidencia inequívoca, conserva `NULL`. `rectificacion.id_detalle` referencia una nota final real. El historial permanece consultable por versión; una rectificación conserva auditoría, no reescribe configuraciones antiguas.
 
@@ -78,7 +78,7 @@ Carlos coordina una transacción local: comprobar/reutilizar UUID; guardar movim
 
 ## 7. Errores y API
 
-Los errores de transporte/validación son `400`; método no permitido `405`; recurso o ruta inexistente `404`; conflicto de integridad/duplicidad `409`; regla de negocio `422`; dependencia de datos indisponible `503`; error inesperado `500`. Se usa `ProblemDetail`, con campos de validación cuando existan. El detalle público no contiene SQL, stack trace, secretos ni mensajes internos. El log inesperado registra método, ruta y tipo de excepción, sin volcar el objeto de excepción.
+Los errores de transporte/validación son `400`; falta de identidad `401`; permiso denegado `403`; método no permitido `405`; recurso o ruta inexistente `404`; conflicto de integridad/duplicidad `409`; regla de negocio `422`; dependencia de datos, seguridad o auditoría indisponible `503`; error inesperado `500`. Se usa `ProblemDetail`, con campos de validación cuando existan. El detalle público no contiene SQL, stack trace, secretos ni mensajes internos. El log inesperado registra método, ruta y tipo de excepción, sin volcar el objeto de excepción.
 
 ## 8. Migraciones y perfiles
 
@@ -86,4 +86,4 @@ Flyway aplica `classpath:db/migration` al inicio. `application.properties` usa `
 
 ## 9. Disponibilidad de evidencia
 
-Las verificaciones de compilación, migración, Hibernate, salud, Swagger y OpenAPI se registran en `docs/desarrollo/verificacion-inicial.md`. Requisitos funcionales, pruebas de carga, TLS productivo y restauraciones periódicas no se consideran satisfechos por esta base técnica.
+Las verificaciones de compilación, migración, Hibernate, salud, Swagger y OpenAPI se registran en `docs/desarrollo/verificacion-inicial.md`. Pruebas unitarias RF-05 pasan; las pruebas de persistencia PostgreSQL requieren iniciar el contenedor de test. Requisitos funcionales restantes, pruebas de carga, TLS productivo y restauraciones periódicas no se consideran satisfechos por esta base técnica. Detalle funcional RF-05: `docs/funcionalidad/RF-05-configuracion-evaluacion.md`.

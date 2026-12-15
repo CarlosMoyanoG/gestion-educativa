@@ -1,0 +1,963 @@
+# 1. ROL Y OBJETIVO
+
+Actúa como desarrollador backend sénior especializado en Java 21, Spring Boot 4.1.3, PostgreSQL, Spring Data JPA, Flyway, APIs REST y pruebas automatizadas.
+
+El proyecto gestion-educativa ya cuenta con una arquitectura base funcional, 35 entidades JPA, migraciones V1–V4, contratos entre módulos, Swagger/OpenAPI, PostgreSQL mediante Docker, GitHub Actions y documentación técnica.
+
+La etapa de preparación terminó. A partir de esta intervención comienza el desarrollo de funcionalidades reales.
+
+Trabaja directamente sobre el workspace actual. Implementa código funcional, ejecuta pruebas y corrige los errores que encuentres dentro del alcance autorizado.
+
+Prioriza una implementación sencilla, funcional, mantenible y suficiente para satisfacer los requerimientos académicos. No introduzcas infraestructura, patrones o tecnologías innecesarias.
+
+# 2. CONTEXTO DEL REPOSITORIO
+
+Proyecto: Sistema de Gestión Educativa.
+
+Universidad Politécnica Salesiana.
+
+Carrera: Computación.
+
+Asignatura: Ingeniería de Software.
+
+Grupo: 11.
+
+Tarea: T02.03.
+
+Repositorio oficial:
+
+https://github.com/CarlosMoyanoG/gestion-educativa
+
+URL de clonación:
+
+https://github.com/CarlosMoyanoG/gestion-educativa.git
+
+Rama principal: main.
+
+Rama de trabajo actual: feature/carlos.
+
+Desarrollador responsable: Carlos Moyano.
+
+Usuario de GitHub: CarlosMoyanoG.
+
+Issue asignado:
+
+https://github.com/CarlosMoyanoG/gestion-educativa/issues/2
+
+Distribución del trabajo:
+
+- Pedro José González: seguridad y matrículas, Issue #1.
+- Carlos Moyano: calificaciones, API académica y contabilidad, Issue #2.
+- Juan Rodríguez: personas, períodos y oferta académica, Issue #4.
+- Mateo Orellana: tesorería, certificados y reportes, Issue #5.
+
+Ramas individuales:
+
+- feature/pedro
+- feature/carlos
+- feature/juan
+- feature/mateo
+
+Las integraciones se realizan mediante Pull Requests hacia main.
+
+# 3. RESTRICCIONES ABSOLUTAS SOBRE GIT Y GITHUB
+
+El usuario realizará personalmente todas las operaciones de control de versiones y publicación.
+
+NO ejecutar:
+
+- git add
+- git commit
+- git push
+- git pull
+- git fetch
+- git merge
+- git rebase
+- git reset
+- git clean
+- git stash
+- git restore
+- git checkout
+- git switch
+- git branch para crear o modificar ramas
+- git config para modificar configuraciones
+- git tag
+- git remote para modificar repositorios remotos
+- Operaciones de escritura mediante GitHub CLI.
+- Operaciones de escritura mediante la API de GitHub.
+
+No crear, editar ni cerrar Issues.
+
+No crear Pull Requests.
+
+No modificar las reglas de protección del repositorio.
+
+Puedes utilizar comandos de consulta como:
+
+- git status
+- git diff
+- git log
+- git branch --show-current
+- git diff --stat
+- git diff --check
+
+Antes de modificar archivos, verifica que la rama actual sea feature/carlos.
+
+Si no estás en esa rama, informa al usuario y no cambies de rama automáticamente.
+
+Al finalizar, deja todos los cambios implementados localmente, preparados para que el usuario los revise y realice manualmente el commit y el push.
+
+Proporciona una sugerencia de mensaje de commit, pero no lo ejecutes.
+
+Estas restricciones son absolutas.
+
+# 4. PRIORIDAD ACADÉMICA
+
+El objetivo es alcanzar el nivel alto en los cuatro criterios de la rúbrica T02.03:
+
+1. Repositorio correctamente documentado con requerimientos, diseño y tareas asignadas.
+2. Participación individual mediante contribuciones pertinentes y trazables.
+3. Servicios funcionales y correctamente documentados mediante Swagger/OpenAPI.
+4. Uso responsable de IA y revisión crítica del código generado.
+
+No introduzcas trabajo adicional que no contribuya al cumplimiento de estos objetivos.
+
+No implementes frontend.
+
+No añadas microservicios ni herramientas adicionales.
+
+No desarrolles funcionalidades asignadas a otros integrantes.
+
+# 5. REVISIÓN PREVIA DEL PROYECTO
+
+Antes de implementar, inspecciona:
+
+- pom.xml
+- README.md
+- docs/requerimientos/SRS-consolidada.md
+- docs/diseno/SDD-consolidada.md
+- docs/base-datos/diccionario-datos.md
+- docs/contratos/contratos-entre-modulos.md
+- docs/contratos/estrategia-transaccional.md
+- docs/desarrollo/backlog.md
+- docs/desarrollo/distribucion-tareas.md
+- docs/pruebas/matriz-aceptacion.md
+- docs/pruebas/matriz-rnf.md
+- docs/ia/
+- Migraciones V1, V2, V3 y V4.
+- Entidades JPA existentes.
+- Contratos Java compartidos.
+- Configuración de pruebas.
+- Manejo global de excepciones.
+
+Lee también las instrucciones académicas T02.03 y el plan de desarrollo disponibles en docs.
+
+No regeneres las entidades existentes.
+
+No dupliques clases, repositorios, DTO o servicios.
+
+Adapta el desarrollo a la arquitectura y convenciones reales del proyecto.
+
+# 6. CORRECCIÓN DEFINITIVA DEL README Y LA DOCUMENTACIÓN
+
+Antes de terminar esta intervención, corrige el README principal y revisa los documentos técnicos activos del repositorio.
+
+Actualmente existen referencias provisionales como:
+
+- TU_USUARIO.
+- gestion-educativa-grupo11 como nombre incorrecto del repositorio.
+- Sustituye este valor.
+- Completa este apartado.
+- Pendiente de generar por la IA.
+- Instrucciones dirigidas a Codex.
+- Referencias a un repositorio remoto todavía inexistente.
+- Afirmaciones de que Git todavía no está inicializado.
+
+Elimina o corrige esas referencias cuando aparezcan en documentación técnica activa.
+
+El repositorio ya existe y su información definitiva es conocida.
+
+La documentación debe estar redactada como documentación profesional del proyecto, no como instrucciones para generar posteriormente el proyecto.
+
+## 6.1. README principal
+
+El README debe contener:
+
+### Sistema de Gestión Educativa
+
+Descripción clara y breve del sistema.
+
+### Información académica
+
+- Universidad Politécnica Salesiana.
+- Carrera de Computación.
+- Ingeniería de Software.
+- Grupo 11.
+- Tarea T02.03.
+
+### Integrantes
+
+- Pedro José González.
+- Carlos Moyano.
+- Juan Rodríguez.
+- Mateo Orellana.
+
+### Tecnologías
+
+- Java 21.
+- Spring Boot 4.1.3.
+- Maven Wrapper.
+- PostgreSQL 16.
+- Spring Data JPA.
+- Flyway.
+- Docker Compose.
+- Swagger/OpenAPI.
+- JUnit y Mockito.
+- GitHub Actions.
+
+### Arquitectura
+
+Explicar brevemente la arquitectura de monolito modular y la separación Controller, Service, Repository, Model y DTO.
+
+### Requisitos de instalación
+
+Indicar las herramientas necesarias.
+
+No indicar que se necesita instalar Maven o PostgreSQL independientemente, porque el proyecto dispone de Maven Wrapper y Docker Compose.
+
+### Clonación
+
+Utilizar exactamente:
+
+```bash
+git clone https://github.com/CarlosMoyanoG/gestion-educativa.git
+cd gestion-educativa
+```
+
+No utilizar marcadores como TU_USUARIO ni nombres de repositorios ficticios.
+
+### Ejecución local
+
+Documentar comandos reales y comprobados para Windows:
+
+```powershell
+docker compose up -d
+.\mvnw.cmd spring-boot:run
+```
+
+Incluir los comandos equivalentes para Linux y macOS cuando corresponda.
+
+### Base de datos
+
+Documentar:
+
+- PostgreSQL de desarrollo en localhost:5433.
+- PostgreSQL de pruebas en localhost:5434.
+- Migraciones gestionadas mediante Flyway.
+- Variables de entorno existentes.
+- Separación entre desarrollo y pruebas.
+
+No publicar credenciales reales.
+
+### Swagger
+
+- http://localhost:8080/swagger-ui.html
+- http://localhost:8080/v3/api-docs
+- http://localhost:8080/api/v1/health
+
+### Pruebas
+
+Documentar los comandos reales necesarios para iniciar la base de pruebas y ejecutar Maven verify.
+
+### Distribución de módulos
+
+Mostrar una tabla con los cuatro integrantes, sus módulos, ramas e Issues reales.
+
+### Documentación
+
+Incluir enlaces relativos funcionales a los documentos de:
+
+- Requerimientos.
+- Diseño.
+- Base de datos.
+- Contratos.
+- Desarrollo.
+- Pruebas.
+
+### Estado del proyecto
+
+Describir únicamente las funcionalidades realmente implementadas.
+
+No presentar como completo un requerimiento que todavía no funcione.
+
+No utilizar texto provisional ni instrucciones dirigidas a una IA.
+
+## 6.2. Revisión del resto de documentación
+
+Revisa especialmente:
+
+- docs/README.md
+- docs/desarrollo/guia-inicio.md
+- docs/desarrollo/guia-git.md
+- docs/desarrollo/distribucion-tareas.md
+- docs/desarrollo/backlog.md
+- docs/desarrollo/pendientes.md
+- Documentación de requerimientos y diseño.
+
+Actualiza las referencias desactualizadas al repositorio, las ramas, los Issues y el estado real del desarrollo.
+
+Refleja el flujo simplificado acordado:
+
+- Cuatro Issues principales, uno por integrante.
+- Una rama de desarrollo por integrante.
+- Integración mediante Pull Requests.
+- GitHub Actions como mecanismo de verificación.
+- Revisión entre compañeros recomendada, no aprobación obligatoria.
+
+No introducir GitHub Projects, milestones, GitHub CLI ni herramientas adicionales.
+
+Corrige los problemas de codificación de caracteres visibles en documentos y plantillas. Utiliza UTF-8 y español correctamente escrito.
+
+Revisa particularmente .github/ISSUE_TEMPLATE/technical-task.md, porque actualmente GitHub muestra Tarea t?cnica en lugar de Tarea técnica.
+
+Conserva las plantillas legítimas de Issues, Pull Requests y declaraciones de IA, porque son documentos reutilizables por naturaleza.
+
+Conserva igualmente los registros históricos y los prompts reales de IA exigidos por la rúbrica.
+
+No elimines evidencia del uso de IA ni alteres retrospectivamente registros históricos para aparentar que no se utilizó.
+
+La prohibición de textos provisionales se aplica a la documentación técnica definitiva, no a las plantillas reutilizables ni a los registros históricos auténticos.
+
+No modificar los documentos académicos originales en formato DOCX.
+
+# 7. ALCANCE FUNCIONAL DE CARLOS MOYANO
+
+Los requerimientos asignados a Carlos son:
+
+- RF-05: configuración y versionamiento de evaluaciones y parámetros.
+- RF-22: registro y publicación de calificaciones.
+- RF-23: cálculo de notas finales.
+- RF-24: actas y rectificaciones.
+- RF-26: API de consulta académica.
+- RF-27: validaciones y códigos de respuesta de la API.
+- RF-28: registro de consultas.
+- RF-29: ingresos y egresos.
+- RF-30: contabilización automática.
+
+Módulos autorizados:
+
+- calificaciones
+- api
+- contabilidad
+
+Durante esta intervención implementa la primera entrega funcional:
+
+RF-05 — Configuración y versionamiento de evaluaciones y parámetros.
+
+No implementes todavía RF-22 a RF-30.
+
+Se desarrollarán progresivamente en intervenciones posteriores, utilizando la configuración de evaluación creada en esta primera entrega.
+
+# 8. REQUERIMIENTO RF-05
+
+El sistema debe permitir configurar:
+
+- Escala mínima de evaluación.
+- Escala máxima de evaluación.
+- Componentes de evaluación.
+- Peso porcentual de cada componente.
+- Configuración asociada a asignatura, grupo y período.
+- Historial de versiones.
+- Usuario responsable de cada cambio.
+- Fecha y hora de cada cambio.
+- Versionamiento de parámetros de emisión y caja.
+
+No se permite modificar pesos correspondientes a un acta cerrada sin rectificación autorizada.
+
+La configuración de evaluación debe ser compatible con RF-22, RF-23 y RF-24, que se implementarán posteriormente.
+
+# 9. ENTIDADES EXISTENTES
+
+Reutiliza los modelos existentes, especialmente:
+
+- ConfiguracionEvaluacion.
+- ComponenteEvaluacion.
+- Grupo.
+- Acta.
+- ParametroSistema.
+- Usuario.
+- Calificacion.
+- NotaFinal.
+
+Verifica los atributos reales antes de implementar.
+
+La tabla configuracion_evaluacion ya representa configuraciones versionadas por grupo y contiene una restricción que impide dos versiones activas simultáneas.
+
+La tabla componente_evaluacion vincula sus componentes con el grupo y la configuración correspondiente.
+
+Las migraciones V3 y V4 incorporan relaciones que permiten rastrear la configuración utilizada por calificaciones, notas finales y actas.
+
+No alteres esas relaciones sin una necesidad demostrable.
+
+# 10. REGLAS DE VALIDACIÓN
+
+La configuración deberá cumplir:
+
+1. El grupo debe existir.
+2. El grupo determina su asignatura y período.
+3. La escala mínima debe ser inferior a la máxima.
+4. Debe existir al menos un componente de evaluación.
+5. Los nombres de componentes deben ser válidos y no estar vacíos.
+6. No deben existir nombres de componentes duplicados dentro de una misma configuración.
+7. Los pesos deben ser no negativos.
+8. Los pesos deben sumar exactamente 100 %.
+9. Los valores decimales deben respetar la precisión de PostgreSQL.
+10. No se pueden modificar directamente versiones históricas.
+11. Solo puede existir una configuración activa por grupo.
+12. Debe conservarse el usuario y fecha de cada modificación.
+13. No permitir modificaciones ordinarias de un acta cerrada.
+
+Utilizar BigDecimal.
+
+No utilizar float ni double para escalas y pesos.
+
+Comparar valores decimales mediante compareTo cuando corresponda.
+
+No aceptar silenciosamente valores con una precisión incompatible con el esquema.
+
+No imponer una escala fija de 0 a 10. La escala es configurable.
+
+No inventar componentes académicos obligatorios.
+
+# 11. VERSIONAMIENTO
+
+Cuando se cree una configuración por primera vez:
+
+- Asignar la versión inicial correspondiente.
+- Crear la configuración activa.
+- Registrar sus componentes.
+- Registrar el usuario y la fecha.
+- Mantener coherencia con los campos de evaluación existentes en grupo.
+
+Cuando se modifique una configuración:
+
+- Conservar íntegramente la versión anterior.
+- Crear una versión nueva.
+- Desactivar la versión anterior.
+- Activar la nueva configuración.
+- Crear sus propios componentes.
+- Registrar al usuario responsable.
+- Registrar fecha y hora.
+- Actualizar los campos correspondientes de grupo cuando el diseño existente lo requiera.
+
+La fuente autoritativa de escalas, pesos y versiones será configuracion_evaluacion, conforme al diseño establecido.
+
+Los campos de grupo que duplican información deben mantenerse sincronizados dentro de la misma transacción.
+
+Utilizar una estrategia sencilla de bloqueo o serialización por grupo para evitar que dos solicitudes simultáneas creen versiones incompatibles.
+
+Considerar el orden de las operaciones y el flush de Hibernate para respetar el índice único parcial de configuración activa.
+
+Toda la operación debe ejecutarse dentro de una transacción.
+
+Si ocurre un error, debe conservarse la configuración anterior.
+
+No sobrescribir notas históricas.
+
+No reasignar silenciosamente calificaciones anteriores a componentes de versiones nuevas.
+
+Si ya existen calificaciones o actas vinculadas a una versión y el cambio requiere el procedimiento de rectificación de RF-24, conserva la información existente y rechaza provisionalmente la modificación incompatible.
+
+Documenta esa limitación como dependencia de RF-24, no como una nueva regla permanente de la SRS.
+
+# 12. PARÁMETROS GENERALES
+
+RF-05 también contempla el versionamiento de parámetros de emisión y caja.
+
+Reutiliza la entidad ParametroSistema y el esquema correspondiente.
+
+Prepara operaciones para:
+
+- Registrar una versión de un parámetro.
+- Consultar el valor vigente.
+- Consultar su historial.
+- Conservar ámbito, clave, valor, versión, fecha y usuario.
+
+No inventes políticas financieras, tarifas, límites, conceptos o parámetros específicos de negocio que no estén definidos.
+
+Coordina mediante contratos la futura utilización de estos parámetros por tesorería y contabilidad.
+
+La implementación de RF-05 es responsabilidad de Carlos, pero el módulo configuracion contiene componentes compartidos con Juan.
+
+Si necesitas trabajar con ParametroSistema, utiliza una estructura de código que no interfiera con el desarrollo de períodos lectivos.
+
+Documenta exactamente los archivos compartidos que resulte indispensable modificar.
+
+# 13. ARQUITECTURA DE LA IMPLEMENTACIÓN
+
+Dentro de los paquetes correspondientes, crea únicamente las clases necesarias.
+
+Estructura esperada para evaluación:
+
+- calificaciones/controller
+- calificaciones/service
+- calificaciones/repository
+- calificaciones/dto
+- calificaciones/model
+
+Utilizar las entidades ya existentes.
+
+Implementar:
+
+- Repositorio de configuraciones de evaluación.
+- Repositorio de componentes.
+- Consultas necesarias para grupos y actas.
+- DTO de solicitud.
+- DTO de respuesta.
+- DTO de componentes.
+- Servicio de configuración y versionamiento.
+- Controlador REST.
+- Validaciones.
+- Pruebas.
+
+Utilizar inyección de dependencias mediante constructores.
+
+No acceder directamente a repositorios desde controladores.
+
+No devolver entidades JPA directamente en respuestas REST.
+
+No introducir capas de abstracción innecesarias.
+
+Reutilizar el manejo global de excepciones existente.
+
+# 14. ENDPOINTS REST
+
+Implementa un conjunto mínimo de endpoints funcionales para RF-05.
+
+Utiliza la siguiente estructura, salvo que las convenciones existentes establezcan una alternativa equivalente:
+
+POST /api/v1/grupos/{idGrupo}/configuraciones-evaluacion
+
+Crea una nueva versión de configuración de evaluación.
+
+GET /api/v1/grupos/{idGrupo}/configuraciones-evaluacion/activa
+
+Consulta la configuración vigente.
+
+GET /api/v1/grupos/{idGrupo}/configuraciones-evaluacion
+
+Consulta el historial de configuraciones.
+
+GET /api/v1/grupos/{idGrupo}/configuraciones-evaluacion/{version}
+
+Consulta una versión específica.
+
+Para parámetros versionados, implementar los endpoints mínimos necesarios de registro y consulta, respetando las convenciones REST del proyecto.
+
+No implementar endpoints de eliminación de versiones históricas.
+
+No introducir operaciones redundantes.
+
+# 15. EJEMPLO DE CONFIGURACIÓN
+
+El siguiente JSON representa únicamente un ejemplo académico de prueba:
+
+```json
+{
+  "escalaMin": 0,
+  "escalaMax": 10,
+  "componentes": [
+    {
+      "nombre": "Evaluación parcial",
+      "peso": 40
+    },
+    {
+      "nombre": "Evaluación final",
+      "peso": 60
+    }
+  ]
+}
+```
+
+El sistema debe admitir configuraciones diferentes siempre que cumplan las restricciones.
+
+La respuesta debe incluir, según corresponda:
+
+- Identificador de configuración.
+- Identificador de grupo.
+- Versión.
+- Escala mínima.
+- Escala máxima.
+- Estado activo.
+- Fecha de creación.
+- Usuario responsable, mediante su identificador apropiado.
+- Componentes y pesos.
+
+No devolver hashes de contraseñas ni otros datos confidenciales.
+
+# 16. INTEGRACIÓN CON OTROS MÓDULOS
+
+Los integrantes trabajan simultáneamente.
+
+Pedro implementará seguridad y auditoría.
+
+Juan implementará grupos, períodos y catálogos académicos.
+
+No implementes sus funcionalidades para evitar esperar por ellos.
+
+Reutiliza los contratos disponibles:
+
+- SeguridadContract.
+- UsuarioContexto.
+- AuditoriaContract.
+- OfertaAcademicaConsultaContract.
+- Otros contratos existentes que correspondan.
+
+Verifica sus firmas reales antes de utilizarlos.
+
+Si todavía no disponen de implementaciones:
+
+- Desarrolla y prueba el servicio mediante mocks dentro de las pruebas.
+- Utiliza las entidades y datos sintéticos existentes para verificar la persistencia.
+- Evita dependencias de arranque que impidan ejecutar el proyecto mientras los demás integrantes trabajan.
+- Los endpoints que dependan de seguridad o auditoría no disponibles deben fallar de forma controlada y segura, sin realizar cambios.
+- Documenta qué pruebas podrán ejecutarse completamente cuando los contratos se integren.
+
+No crear implementaciones ficticias permanentes.
+
+No aceptar el identificador del usuario responsable directamente desde el cuerpo de la petición como sustituto de una identidad autenticada.
+
+No permitir escrituras sin autorización.
+
+No crear un usuario administrador ficticio para eludir la seguridad.
+
+No introducir permitAll como solución provisional.
+
+Cuando estén disponibles los servicios reales de Pedro y Juan, deberán utilizarse sin necesidad de reescribir la lógica principal de RF-05.
+
+# 17. SWAGGER Y OPENAPI
+
+Documentar correctamente todos los endpoints implementados.
+
+Incluir:
+
+- Nombre de la operación.
+- Descripción.
+- Requerimiento asociado.
+- Parámetros.
+- Cuerpo de solicitud.
+- Esquema de respuesta.
+- Ejemplos.
+- Validaciones.
+- Códigos de respuesta HTTP.
+
+Utilizar las anotaciones OpenAPI compatibles con la versión existente.
+
+Considerar:
+
+- 200: consulta satisfactoria.
+- 201: configuración o versión creada.
+- 400: datos inválidos.
+- 401: ausencia de autenticación válida.
+- 403: operación no autorizada.
+- 404: grupo, parámetro o configuración inexistente.
+- 409: conflicto de negocio o versionamiento.
+- 503: dependencia indispensable temporalmente no disponible.
+
+No presentar mediante Swagger endpoints que no se encuentren implementados.
+
+No declarar completada la seguridad si todavía depende de la integración del módulo de Pedro.
+
+# 18. MIGRACIONES
+
+Actualmente existen V1, V2, V3 y V4.
+
+No modificarlas.
+
+No utilizar Hibernate ddl-auto=update.
+
+No eliminar datos.
+
+No reiniciar la base de datos destructivamente.
+
+Intenta implementar RF-05 utilizando el esquema existente.
+
+Si resulta estrictamente indispensable una migración adicional:
+
+- Justifica su necesidad.
+- Verifica que no exista una numeración coincidente.
+- Coordina su asignación antes de integrar cambios con otros integrantes.
+- Conserva la compatibilidad con la información existente.
+- Actualiza las entidades y documentación correspondientes.
+
+No crear migraciones innecesarias.
+
+# 19. PRUEBAS AUTOMATIZADAS
+
+Conservar las 19 pruebas técnicas existentes.
+
+Agregar pruebas relevantes para RF-05.
+
+Como mínimo, verificar:
+
+- Creación de una configuración válida.
+- Rechazo de escalas invertidas o iguales.
+- Rechazo de componentes vacíos.
+- Rechazo de pesos negativos.
+- Rechazo de pesos cuya suma no sea 100 %.
+- Rechazo de componentes duplicados.
+- Rechazo de grupos inexistentes.
+- Creación de una segunda versión.
+- Conservación de la primera versión.
+- Existencia de una sola versión activa.
+- Conservación histórica de componentes.
+- Rechazo de modificaciones ordinarias de actas cerradas.
+- Rollback cuando falle la operación.
+- Manejo de solicitudes simultáneas de versionamiento.
+- Persistencia de usuario y fecha.
+- Denegación de escrituras sin autorización.
+- Denegación de escrituras cuando no esté disponible una dependencia indispensable.
+- Consulta de configuración activa e histórica.
+- Versionamiento de parámetros generales.
+
+Implementar pruebas unitarias y de integración donde aporten valor real.
+
+No duplicar pruebas innecesariamente.
+
+Utilizar la base PostgreSQL de pruebas independiente.
+
+No utilizar la base de desarrollo para pruebas destructivas.
+
+No deshabilitar pruebas existentes para conseguir BUILD SUCCESS.
+
+# 20. VERIFICACIÓN REAL
+
+Ejecuta las comprobaciones necesarias utilizando Maven Wrapper.
+
+Comando principal:
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+Verifica también:
+
+- Arranque del backend.
+- Health.
+- Swagger/OpenAPI.
+- Disponibilidad de los endpoints implementados.
+- Validaciones.
+- Persistencia.
+- Versionamiento.
+- Compatibilidad con el esquema existente.
+
+Usa datos sintéticos para las pruebas.
+
+Si los servicios de seguridad o auditoría todavía no están implementados, verifica el comportamiento autorizado mediante el entorno de pruebas y el rechazo seguro en ejecución normal.
+
+No afirmar que se comprobó exitosamente una operación real que solo fue probada mediante mocks.
+
+No inventar resultados.
+
+No ejecutar GitHub Actions remotamente.
+
+# 21. ACTUALIZACIÓN DE DOCUMENTACIÓN FUNCIONAL
+
+Actualiza la documentación relacionada con RF-05 para reflejar:
+
+- Endpoints realmente disponibles.
+- DTO.
+- Reglas de validación.
+- Versionamiento.
+- Estrategia transaccional.
+- Contratos utilizados.
+- Pruebas realizadas.
+- Estado de integración.
+
+Mantener los identificadores de los requerimientos.
+
+Actualizar el backlog de forma coherente con el estado real.
+
+No declarar RF-05 completamente terminado si todavía existen dependencias funcionales pendientes o pruebas necesarias sin ejecutar.
+
+No modificar el Issue de GitHub.
+
+El usuario actualizará manualmente su progreso.
+
+# 22. DECLARACIÓN DE USO DE IA
+
+La intervención debe registrarse de forma veraz en la carpeta individual de Carlos:
+
+docs/ia/carlos/
+
+Crea un registro específico de esta intervención que incluya:
+
+- Herramienta utilizada: OpenAI Codex.
+- Fecha real.
+- Requerimiento trabajado: RF-05.
+- Prompt exacto recibido.
+- Respuesta efectivamente obtenida o registro verificable de la intervención.
+- Archivos modificados.
+- Fragmento representativo del código generado.
+- Validaciones y pruebas realizadas.
+- Problemas detectados y correcciones efectivamente efectuadas.
+
+No inventar revisiones críticas humanas.
+
+La revisión crítica de máximo 100 palabras correspondiente a Carlos será realizada por el propio estudiante después de revisar el código.
+
+No incorporar instrucciones dirigidas a la IA dentro del README, comentarios Java o documentos técnicos finales.
+
+Los prompts y registros de IA deben permanecer exclusivamente en su documentación de evidencia académica.
+
+# 23. CALIDAD DEL CÓDIGO
+
+El código debe ser comprensible y consistente.
+
+Utilizar:
+
+- Nombres descriptivos.
+- Convenciones Java.
+- Métodos pequeños.
+- Validaciones claras.
+- Manejo apropiado de excepciones.
+- Transacciones correctamente delimitadas.
+- Comentarios únicamente cuando expliquen decisiones no evidentes.
+
+Evitar comentarios como:
+
+- Código generado por IA para completar posteriormente.
+- Completar aquí.
+- Implementar después.
+- Sustituir este valor.
+- TODO genéricos sin justificación.
+- Instrucciones para Codex.
+
+No dejar métodos que devuelvan respuestas falsas o valores arbitrarios para aparentar funcionalidad.
+
+No utilizar datos ficticios como respuestas permanentes de servicios de negocio.
+
+No confundir una funcionalidad pendiente con una implementación completa.
+
+# 24. LÍMITES DE ESTA INTERVENCIÓN
+
+Implementar:
+
+- Corrección del README.
+- Corrección de documentación técnica desactualizada.
+- RF-05.
+- Repositorios necesarios.
+- DTO.
+- Servicios.
+- Controladores.
+- Validaciones.
+- Swagger.
+- Pruebas.
+- Registro de IA.
+
+No implementar todavía:
+
+- Registro de calificaciones RF-22.
+- Cálculo de notas finales RF-23.
+- Cierre y rectificación de actas RF-24.
+- API académica RF-26 a RF-28.
+- Transacciones de caja RF-29.
+- Contabilización RF-30.
+- Funcionalidades correspondientes a Pedro, Juan o Mateo.
+
+No reconstruir la arquitectura base.
+
+No crear herramientas de organización adicionales.
+
+# 25. INFORME FINAL
+
+Al finalizar, proporciona un informe conciso en español con:
+
+## Funcionalidades implementadas
+
+Explicar qué operaciones de RF-05 funcionan.
+
+## Documentación corregida
+
+Indicar los archivos actualizados y las referencias provisionales eliminadas.
+
+## Archivos creados y modificados
+
+Enumerar los cambios relevantes.
+
+## Endpoints
+
+Mostrar método HTTP, ruta y finalidad.
+
+## Pruebas
+
+Indicar:
+
+- Número de pruebas anteriores.
+- Número de nuevas pruebas.
+- Total de pruebas ejecutadas.
+- Fallos.
+- Errores.
+- Resultado de Maven verify.
+
+## Dependencias
+
+Identificar los componentes pendientes de integración con Pedro, Juan o Mateo.
+
+## Verificación manual
+
+Proporcionar instrucciones concretas para comprobar la funcionalidad implementada.
+
+## Estado de RF-05
+
+Indicar si se encuentra implementado, parcialmente integrado o bloqueado por dependencias.
+
+## Cambios Git
+
+Mostrar un resumen mediante comandos exclusivamente de consulta.
+
+## Sugerencia de commit
+
+Proponer un mensaje convencional equivalente a:
+
+feat(calificaciones): implementar configuracion versionada de evaluaciones y parametros
+
+Refs: #2
+
+Indicar qué archivos recomienda incluir en el commit.
+
+No ejecutar el commit.
+
+No hacer push.
+
+No cerrar el Issue #2, porque contiene otros ocho requerimientos pendientes.
+
+# 26. INSTRUCCIÓN FINAL
+
+Comienza ahora la implementación.
+
+Inspecciona el estado real del workspace, verifica la rama feature/carlos y desarrolla RF-05 sobre la infraestructura existente.
+
+Corrige también el README y las referencias provisionales de la documentación.
+
+Trabaja de manera autónoma dentro del alcance autorizado.
+
+No solicites confirmaciones para cambios menores y reversibles.
+
+Si encuentras una dependencia con otro integrante, prepara una integración segura sin invadir sus responsabilidades.
+
+Prioriza el cumplimiento de la rúbrica sobre la incorporación de complejidad técnica innecesaria.
+
+Deja todos los cambios locales listos para revisión humana.
+
+RECORDATORIO ABSOLUTO:
+
+NO REALIZAR COMMITS.
+
+NO REALIZAR PUSH.
+
+NO MODIFICAR RAMAS.
+
+NO MODIFICAR GITHUB.
+
+TODAS LAS OPERACIONES DE PUBLICACIÓN SERÁN REALIZADAS PERSONALMENTE POR CARLOS MOYANO.

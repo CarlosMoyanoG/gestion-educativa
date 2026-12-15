@@ -1,11 +1,11 @@
 ---
-name: Tarea t?cnica
-about: Trabajo t?cnico acotado
+name: Tarea técnica
+about: Trabajo técnico acotado
 ---
 ## Responsable
 ## Objetivo y motivo
 ## RF/RN/RNF/CP asociado
 ## Dependencias
-## Criterios de aceptaci?n
+## Criterios de aceptación
 ## Pruebas
 ## Archivos permitidos

@@ -1,6 +1,6 @@
 # Estrategias transaccionales
 
-Este documento fija límites para las futuras implementaciones. No afirma que los flujos de negocio estén desarrollados.
+Este documento fija límites para las implementaciones y registra el flujo RF-05 disponible. Los demás procesos descritos permanecen como estrategia, no como evidencia de que estén implementados.
 
 ## Matrícula — propietario: Pedro
 
@@ -15,6 +15,8 @@ Las comprobaciones de horario consideran días con fechas reales comunes dentro 
 ## Evaluación — propietario: Carlos
 
 `configuracion_evaluacion` conserva versiones históricas y es fuente autoritativa. Cambiar escala o componentes crea nueva configuración; nunca mutar versión usada por una nota. Una sola versión se marca activa por grupo. Sincronizar dentro de la misma transacción los campos heredados escala/versión de grupo. Antes de calcular nota final, seleccionar una versión única y comprobar que todos sus componentes previstos tienen nota válida; no mezclar componentes de versiones distintas. Calcular con `BigDecimal`, suma de pesos 100 y redondeo convencional a dos decimales. Publicar es una acción autorizada independiente. Rectificación conserva motivo, actor, autorización y valores; invalida/recalcula nota final, que vuelve a no publicada.
+
+RF-05 ya serializa por bloqueo de fila de grupo, desactiva y vacía la configuración anterior antes de insertar la activa siguiente, y mantiene sincronizados escala/versión del grupo dentro de la transacción. Rechaza cambios con acta cerrada o notas vinculadas hasta integrar RF-24. Toda escritura requiere autorización y auditoría transaccional; los beans productivos de esos contratos aún son una dependencia. Los detalles y casos implementados están en `docs/funcionalidad/RF-05-configuracion-evaluacion.md`.
 
 ## Caja y contabilidad — coordinador Carlos, comprobante Mateo
 

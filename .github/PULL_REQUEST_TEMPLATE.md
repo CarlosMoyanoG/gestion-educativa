@@ -1,9 +1,9 @@
 ## Issue relacionado
-## Descripci?n de cambios
+## Descripción de cambios
 ## Requerimientos implementados
 ## Validaciones
 ## Pruebas realizadas (comandos/resultados reales)
-## Documentaci?n Swagger
+## Documentación Swagger
 ## Migraciones
-## Uso de IA y revisi?n cr?tica
-## Confirmo que no modifiqu? m?dulos ajenos sin autorizaci?n
+## Uso de IA y revisión crítica
+## Confirmo que no modifiqué módulos ajenos sin autorización
