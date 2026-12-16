@@ -5,6 +5,7 @@ import ec.edu.ups.gestioneducativa.common.contract.SeguridadContract;
 import ec.edu.ups.gestioneducativa.common.contract.UsuarioContexto;
 import ec.edu.ups.gestioneducativa.common.exception.GlobalExceptionHandler;
 import ec.edu.ups.gestioneducativa.calificaciones.service.CalificacionService;
+import ec.edu.ups.gestioneducativa.calificaciones.controller.ActaController;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Optional;
@@ -24,6 +25,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,6 +45,7 @@ class CalificacionControllerIntegrationTest {
     @Autowired SeguridadContract seguridad;
     @Autowired AuditoriaContract auditoria;
     @Autowired CalificacionController controller;
+    @Autowired ActaController actaController;
     MockMvc mvc;
 
     private final Set<String> permisos = new HashSet<>();
@@ -51,14 +54,16 @@ class CalificacionControllerIntegrationTest {
     @BeforeEach void prepararDatosPostgres() {
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
-        mvc = MockMvcBuilders.standaloneSetup(controller)
+        mvc = MockMvcBuilders.standaloneSetup(controller, actaController)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setValidator(validator)
                 .build();
         reset(seguridad, auditoria);
         permisos.clear();
         permisos.addAll(Set.of("calificaciones:consultar", "calificaciones:registrar",
-                "calificaciones:calcular", "calificaciones:publicar"));
+                "calificaciones:calcular", "calificaciones:publicar", "calificaciones:rectificar",
+                "calificaciones:cerrar_acta", "calificaciones:consultar_acta",
+                "calificaciones:consultar_rectificaciones"));
         String sufijo = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
         String idEstudiante = "E" + sufijo;
         String idDocente = "D" + sufijo;
@@ -253,10 +258,150 @@ class CalificacionControllerIntegrationTest {
         mvc.perform(post(ruta("/nota-final/calcular"))).andExpect(status().isConflict());
     }
 
+    @Test void consultaActaAbiertaYNotasPendientes() throws Exception {
+        mvc.perform(get(rutaActa())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("ABIERTA"))
+                .andExpect(jsonPath("$.notasPendientes").value(1));
+    }
+
+    @Test void cierreExitosoExigeNotaFinalPublicadaVigenteYAudita() throws Exception {
+        prepararNotaFinalPublicada();
+        mvc.perform(post(rutaActa("/cerrar"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CERRADA"))
+                .andExpect(jsonPath("$.idConfiguracion").value(datos.configuracion()))
+                .andExpect(jsonPath("$.fechaCierre").exists())
+                .andExpect(jsonPath("$.notasPendientes").value(0));
+        assertThat(jdbc.queryForObject("SELECT estado FROM acta WHERE id_grupo=?", String.class, datos.grupo()))
+                .isEqualTo("CERRADA");
+        verify(auditoria).registrar("CERRAR_ACTA", "acta", jdbc.queryForObject(
+                "SELECT id_acta::text FROM acta WHERE id_grupo=?", String.class, datos.grupo()));
+    }
+
+    @Test void rechazaCierreConNotaFinalAusenteONoPublicada() throws Exception {
+        mvc.perform(post(rutaActa("/cerrar"))).andExpect(status().isConflict());
+        assertThat(scalar("SELECT count(*) FROM acta WHERE id_grupo=? AND estado='CERRADA'", datos.grupo())).isZero();
+    }
+
+    @Test void rechazaCierreConNotaFinalDesactualizada() throws Exception {
+        prepararNotaFinalPublicada();
+        jdbc.update("UPDATE calificacion SET valor=7 WHERE id_detalle=? AND id_componente=?",
+                datos.detalle(), datos.componenteParcial());
+        entityManager.clear();
+        mvc.perform(post(rutaActa("/cerrar"))).andExpect(status().isConflict());
+        assertThat(scalar("SELECT count(*) FROM acta WHERE id_grupo=? AND estado='CERRADA'", datos.grupo())).isZero();
+    }
+
+    @Test void rechazaCierreDuplicado() throws Exception {
+        prepararNotaFinalPublicada();
+        mvc.perform(post(rutaActa("/cerrar"))).andExpect(status().isOk());
+        mvc.perform(post(rutaActa("/cerrar"))).andExpect(status().isConflict());
+    }
+
+    @Test void permisosDeCierreYRectificacionSonObligatorios() throws Exception {
+        permisos.remove("calificaciones:cerrar_acta");
+        mvc.perform(post(rutaActa("/cerrar"))).andExpect(status().isForbidden());
+        permisos.remove("calificaciones:rectificar");
+        mvc.perform(post(ruta("/calificaciones/999999/rectificar")).contentType(APPLICATION_JSON)
+                .content("{\"nuevoValor\":7,\"motivo\":\"Corrección\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test void actaCerradaBloqueaModificacionOrdinaria() throws Exception {
+        prepararNotaFinalPublicada();
+        mvc.perform(post(rutaActa("/cerrar"))).andExpect(status().isOk());
+        putNota(datos.componenteParcial(), "7").andExpect(status().isConflict());
+    }
+
+    @Test void rectificacionAutorizadaConservaTrazabilidadEInvalidaFinal() throws Exception {
+        prepararNotaFinalPublicada();
+        mvc.perform(post(rutaActa("/cerrar"))).andExpect(status().isOk());
+        Integer idCalificacion = jdbc.queryForObject("SELECT id_calificacion FROM calificacion WHERE id_detalle=? AND id_componente=?",
+                Integer.class, datos.detalle(), datos.componenteParcial());
+        mvc.perform(post(ruta("/calificaciones/" + idCalificacion + "/rectificar")).contentType(APPLICATION_JSON)
+                        .content("{\"nuevoValor\":7,\"motivo\":\"Corrección autorizada de evaluación\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.valorAnterior").value(8.00))
+                .andExpect(jsonPath("$.valorNuevo").value(7.00))
+                .andExpect(jsonPath("$.idAutor").value(datos.usuario()))
+                .andExpect(jsonPath("$.idAutorizador").value(datos.usuario()));
+        assertThat(jdbc.queryForObject("SELECT estado FROM acta WHERE id_grupo=?", String.class, datos.grupo()))
+                .isEqualTo("CERRADA");
+        assertThat(jdbc.queryForObject("SELECT estado FROM calificacion WHERE id_calificacion=?", String.class, idCalificacion))
+                .isEqualTo("registrada_no_publicada");
+        assertThat(jdbc.queryForObject("SELECT valor FROM nota_final WHERE id_detalle=?", java.math.BigDecimal.class, datos.detalle()))
+                .isNull();
+        assertThat(scalar("SELECT count(*) FROM rectificacion WHERE id_calificacion=? AND motivo=? AND valor_anterior=8 AND valor_nuevo=7",
+                idCalificacion, "Corrección autorizada de evaluación")).isEqualTo(1);
+        mvc.perform(get(rutaActa("/rectificaciones"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].motivo").value("Corrección autorizada de evaluación"));
+    }
+
+    @Test void rechazaRectificacionSinMotivoOFueraDeEscala() throws Exception {
+        putNota(datos.componenteParcial(), "8").andExpect(status().isOk());
+        Integer idCalificacion = jdbc.queryForObject("SELECT id_calificacion FROM calificacion WHERE id_detalle=? AND id_componente=?",
+                Integer.class, datos.detalle(), datos.componenteParcial());
+        mvc.perform(post(ruta("/calificaciones/" + idCalificacion + "/rectificar")).contentType(APPLICATION_JSON)
+                .content("{\"nuevoValor\":7,\"motivo\":\" \"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post(ruta("/calificaciones/" + idCalificacion + "/rectificar")).contentType(APPLICATION_JSON)
+                .content("{\"nuevoValor\":11,\"motivo\":\"Corrección\"}"))
+                .andExpect(status().isUnprocessableEntity());
+        assertThat(scalar("SELECT count(*) FROM rectificacion WHERE id_calificacion=?", idCalificacion)).isZero();
+    }
+
+    @Test void recalculoYRepublicacionPosterioresALaRectificacionSePermitenSinReabrirActa() throws Exception {
+        prepararNotaFinalPublicada();
+        mvc.perform(post(rutaActa("/cerrar"))).andExpect(status().isOk());
+        Integer idCalificacion = jdbc.queryForObject("SELECT id_calificacion FROM calificacion WHERE id_detalle=? AND id_componente=?",
+                Integer.class, datos.detalle(), datos.componenteParcial());
+        mvc.perform(post(ruta("/calificaciones/" + idCalificacion + "/rectificar")).contentType(APPLICATION_JSON)
+                .content("{\"nuevoValor\":7,\"motivo\":\"Corrección posterior al cierre\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(post(ruta("/calificaciones/" + datos.componenteFinal() + "/publicar")))
+                .andExpect(status().isConflict());
+        mvc.perform(post(ruta("/nota-final/calcular"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.valor").value(8.20))
+                .andExpect(jsonPath("$.estado").value("registrada_no_publicada"));
+        mvc.perform(post(ruta("/nota-final/publicar"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("publicada"));
+        assertThat(jdbc.queryForObject("SELECT estado FROM acta WHERE id_grupo=?", String.class, datos.grupo()))
+                .isEqualTo("CERRADA");
+    }
+
+    @Test void rectificacionDeNotaFinalDebeCoincidirConElCalculoVigente() throws Exception {
+        registrarDosYCalcular();
+        mvc.perform(post(ruta("/nota-final/rectificar")).contentType(APPLICATION_JSON)
+                .content("{\"nuevoValor\":8.6,\"motivo\":\"Validación documentada\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.tipo").value("NOTA_FINAL"));
+        mvc.perform(post(ruta("/nota-final/rectificar")).contentType(APPLICATION_JSON)
+                .content("{\"nuevoValor\":9,\"motivo\":\"No debe alterar el cálculo\"}"))
+                .andExpect(status().isConflict());
+        assertThat(scalar("SELECT count(*) FROM rectificacion WHERE id_detalle=?", datos.detalle())).isEqualTo(1);
+    }
+
+    @Test void falloDeAuditoriaRevierteLaRectificacionCompleta() throws Exception {
+        putNota(datos.componenteParcial(), "8").andExpect(status().isOk());
+        Integer idCalificacion = jdbc.queryForObject("SELECT id_calificacion FROM calificacion WHERE id_detalle=? AND id_componente=?",
+                Integer.class, datos.detalle(), datos.componenteParcial());
+        doAnswer(inv -> {
+            if ("RECTIFICAR_CALIFICACION".equals(inv.getArgument(0))) throw new IllegalStateException("auditoría no disponible");
+            return null;
+        }).when(auditoria).registrar(anyString(), anyString(), anyString());
+        mvc.perform(post(ruta("/calificaciones/" + idCalificacion + "/rectificar")).contentType(APPLICATION_JSON)
+                .content("{\"nuevoValor\":7,\"motivo\":\"Auditoría debe confirmar\"}"))
+                .andExpect(status().isInternalServerError());
+        assertThat(TestTransaction.isFlaggedForRollback()).isTrue();
+    }
+
     private void registrarDosYCalcular() throws Exception {
         putNota(datos.componenteParcial(), "8").andExpect(status().isOk());
         putNota(datos.componenteFinal(), "9").andExpect(status().isOk());
         mvc.perform(post(ruta("/nota-final/calcular"))).andExpect(status().isOk());
+    }
+
+    private void prepararNotaFinalPublicada() throws Exception {
+        registrarDosYCalcular();
+        mvc.perform(post(ruta("/nota-final/publicar"))).andExpect(status().isOk());
     }
 
     private org.springframework.test.web.servlet.ResultActions putNota(Integer idComponente, String valor) throws Exception {
@@ -265,6 +410,8 @@ class CalificacionControllerIntegrationTest {
     }
 
     private String ruta(String sufijo) { return "/api/v1/matriculas/detalles/" + datos.detalle() + sufijo; }
+    private String rutaActa() { return "/api/v1/grupos/" + datos.grupo() + "/acta"; }
+    private String rutaActa(String sufijo) { return rutaActa() + sufijo; }
 
     private <T> T insertar(String sql, Class<T> tipo, Object... args) {
         return jdbc.queryForObject(sql, tipo, args);

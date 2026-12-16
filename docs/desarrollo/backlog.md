@@ -1,6 +1,6 @@
 # Backlog de requerimientos y criterios de aceptación
 
-Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #2 Carlos, #4 Juan y #5 Mateo. Las secciones RF son alcance y criterios del Issue asignado, no tareas para crear 34 Issues separados. RF-05, RF-22 y RF-23 tienen avance parcial: hay código y pruebas PostgreSQL, pero seguridad/auditoría productivas siguen pendientes de integración. Los otros 31 RF permanecen pendientes de implementación. Una migración nueva requiere revisar datos existentes y coordinar con el propietario del esquema.
+Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #2 Carlos, #4 Juan y #5 Mateo. Las secciones RF son alcance y criterios del Issue asignado, no tareas para crear 34 Issues separados. RF-05, RF-22, RF-23 y RF-24 tienen avance parcial: hay código y pruebas PostgreSQL, pero seguridad/auditoría productivas siguen pendientes de integración. Los otros 30 RF permanecen pendientes de implementación. Una migración nueva requiere revisar datos existentes y coordinar con el propietario del esquema.
 
 ## Issue RF-01 — Usuarios y perfiles
 
@@ -61,11 +61,11 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 ## RF-05 — Versionado de evaluación y parámetros (Issue #2; avance parcial)
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementado el versionamiento y sus rutas REST documentadas; falta integrar beans reales de seguridad/auditoría y completar pruebas PostgreSQL. Véase [detalle RF-05](../funcionalidad/RF-05-configuracion-evaluacion.md).
+- **Descripción:** Implementado el versionamiento y sus rutas REST documentadas; falta integrar beans reales de seguridad/auditoría y completar la validación de persistencia específica de RF-05. Véase [detalle RF-05](../funcionalidad/RF-05-configuracion-evaluacion.md).
 - **Requerimientos:** RF-05, RNF-02.
 - **Dependencias:** RF-12, RF-22.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas realizadas:** 6 pruebas unitarias de creación, escala, suma de pesos, duplicidad, precisión y acta cerrada; 6/6 aprobadas. Pendientes: autorización/auditoría con contratos integrados, persistencia, historial y concurrencia PostgreSQL.
+- **Pruebas realizadas:** la suite actual ejecuta 72 pruebas exitosas; RF-05 conserva pruebas unitarias de servicio. Pendientes: autorización/auditoría con contratos integrados, persistencia específica, historial y concurrencia PostgreSQL.
 - **Endpoints:** ver `docs/funcionalidad/RF-05-configuracion-evaluacion.md`.
 - **Paquetes autorizados:** calificaciones/**, configuracion/**.
 - **Contratos consumidos:** SeguridadContract, UsuarioContexto y AuditoriaContract; los beans productivos de seguridad/auditoría dependen de la integración de Pedro.
@@ -303,7 +303,7 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 - **Requerimientos:** RF-22, RN-02.
 - **Dependencias:** RF-05, RF-13.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; confirmar el resultado vigente con `mvnw clean verify` antes de integrar.
+- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; suite completa `clean verify`: 72 pruebas, 0 fallos, 0 errores y 0 omitidas.
 - **Endpoints:** ver [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
 - **Paquetes autorizados:** calificaciones/**.
 - **Contratos consumidos:** SeguridadContract, UsuarioContexto, AuditoriaContract y asignación docente persistida; los beans productivos de seguridad/auditoría dependen de Pedro.
@@ -317,24 +317,24 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 - **Requerimientos:** RF-23, RN-02, RN-04.
 - **Dependencias:** RF-05, RF-22.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; confirmar el resultado vigente con `mvnw clean verify` antes de integrar.
+- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; suite completa `clean verify`: 72 pruebas, 0 fallos, 0 errores y 0 omitidas.
 - **Endpoints:** ver [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
 - **Paquetes autorizados:** calificaciones/**.
 - **Contratos consumidos:** SeguridadContract, UsuarioContexto y AuditoriaContract; beans productivos pendientes de integración por Pedro.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 4.
 
-## Issue RF-24 — Cierre de actas y rectificaciones
+## Issue RF-24 — Cierre de actas y rectificaciones (avance parcial)
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-24; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Descripción:** Implementados consulta/cierre de acta y rectificaciones autorizadas de notas con trazabilidad e invalidación de finales; queda pendiente la integración productiva de seguridad y auditoría. Véase [detalle RF-24](../funcionalidad/RF-24-actas-rectificaciones.md).
 - **Requerimientos:** RF-24, RN-02.
 - **Dependencias:** RF-22, RF-23.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /actas, /rectificaciones (propuesta; alinear con convención API).
+- **Pruebas realizadas:** 12 casos RF-24 de integración PostgreSQL dentro de `CalificacionControllerIntegrationTest`; `clean verify` final: 72 pruebas, 0 fallos, 0 errores y 0 omitidas.
+- **Endpoints:** ver [detalle RF-24](../funcionalidad/RF-24-actas-rectificaciones.md).
 - **Paquetes autorizados:** calificaciones/**.
-- **Contratos que debe implementar:** SeguridadContract, AuditoriaContract.
+- **Contratos consumidos:** SeguridadContract, UsuarioContexto y AuditoriaContract; los beans productivos dependen de Pedro.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 5.
 

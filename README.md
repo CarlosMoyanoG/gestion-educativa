@@ -87,7 +87,7 @@ El perfil `test` utiliza `TEST_DB_URL`, `TEST_DB_USER` y `TEST_DB_PASSWORD` (pre
 - Swagger UI: <http://localhost:8080/swagger-ui.html>
 - OpenAPI: <http://localhost:8080/v3/api-docs>
 
-RF-05 expone endpoints de configuración versionada. RF-22 y RF-23 agregan registro, consulta, publicación y cálculo de calificaciones; sus rutas y reglas están en [documentación funcional RF-22/RF-23](docs/funcionalidad/RF-22-RF-23-calificaciones.md). Estas operaciones dependen de las implementaciones productivas de seguridad y auditoría (contratos de Pedro), todavía pendientes de integración. Sin ellas, las operaciones protegidas responden 503; los adaptadores usados por las pruebas son exclusivos de test.
+RF-05 expone endpoints de configuración versionada; RF-22 y RF-23 agregan registro, consulta, publicación y cálculo de calificaciones; RF-24 permite consultar/cerrar actas y rectificar notas de forma autorizada y trazable. Consulta [RF-22/RF-23](docs/funcionalidad/RF-22-RF-23-calificaciones.md) y [RF-24](docs/funcionalidad/RF-24-actas-rectificaciones.md) para rutas y reglas. Estas operaciones dependen de las implementaciones productivas de seguridad y auditoría (contratos de Pedro), todavía pendientes de integración. Sin ellas, las operaciones protegidas responden 503; los adaptadores usados por las pruebas son exclusivos de test.
 
 ## Responsables y seguimiento
 

@@ -4,6 +4,8 @@ import ec.edu.ups.gestioneducativa.calificaciones.dto.CalificacionComponenteResp
 import ec.edu.ups.gestioneducativa.calificaciones.dto.CalificacionSolicitud;
 import ec.edu.ups.gestioneducativa.calificaciones.dto.CalificacionesRespuesta;
 import ec.edu.ups.gestioneducativa.calificaciones.dto.NotaFinalRespuesta;
+import ec.edu.ups.gestioneducativa.calificaciones.dto.RectificacionSolicitud;
+import ec.edu.ups.gestioneducativa.calificaciones.dto.RectificacionRespuesta;
 import ec.edu.ups.gestioneducativa.calificaciones.service.CalificacionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -93,5 +95,33 @@ public class CalificacionController {
             @ApiResponse(responseCode = "503", description = "Seguridad o auditoría no disponible")})
     public NotaFinalRespuesta publicarNotaFinal(@PathVariable Integer idDetalle) {
         return service.publicarNotaFinal(idDetalle);
+    }
+
+    @PostMapping("/calificaciones/{idCalificacion}/rectificar")
+    @Operation(summary = "Rectificar una calificación", description = "Requiere permiso calificaciones:rectificar, un motivo y un valor dentro de la escala histórica aplicable. Registra valores y actor; deja la calificación no publicada e invalida la nota final afectada.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Rectificación registrada"),
+            @ApiResponse(responseCode = "400", description = "Valor o motivo inválido"),
+            @ApiResponse(responseCode = "401", description = "Identidad ausente"),
+            @ApiResponse(responseCode = "403", description = "Permiso denegado"),
+            @ApiResponse(responseCode = "404", description = "Calificación inexistente"),
+            @ApiResponse(responseCode = "409", description = "Calificación incompatible o sin valor"),
+            @ApiResponse(responseCode = "503", description = "Seguridad o auditoría no disponible")})
+    public RectificacionRespuesta rectificarCalificacion(@PathVariable Integer idDetalle,
+            @PathVariable Integer idCalificacion, @Valid @RequestBody RectificacionSolicitud solicitud) {
+        return service.rectificarCalificacion(idDetalle, idCalificacion, solicitud);
+    }
+
+    @PostMapping("/nota-final/rectificar")
+    @Operation(summary = "Rectificar la nota final", description = "Registra el motivo y valores; el nuevo valor debe coincidir con el cálculo ponderado vigente y queda sin publicar para una publicación autorizada posterior.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Rectificación de nota final registrada"),
+            @ApiResponse(responseCode = "400", description = "Valor o motivo inválido"),
+            @ApiResponse(responseCode = "401", description = "Identidad ausente"),
+            @ApiResponse(responseCode = "403", description = "Permiso denegado"),
+            @ApiResponse(responseCode = "404", description = "Detalle o nota final inexistente"),
+            @ApiResponse(responseCode = "409", description = "Componentes faltantes o nuevo valor distinto del cálculo vigente"),
+            @ApiResponse(responseCode = "503", description = "Seguridad o auditoría no disponible")})
+    public RectificacionRespuesta rectificarNotaFinal(@PathVariable Integer idDetalle,
+            @Valid @RequestBody RectificacionSolicitud solicitud) {
+        return service.rectificarNotaFinal(idDetalle, solicitud);
     }
 }

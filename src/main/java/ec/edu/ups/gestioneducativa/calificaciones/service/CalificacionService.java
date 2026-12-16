@@ -4,12 +4,15 @@ import ec.edu.ups.gestioneducativa.calificaciones.dto.CalificacionComponenteResp
 import ec.edu.ups.gestioneducativa.calificaciones.dto.CalificacionSolicitud;
 import ec.edu.ups.gestioneducativa.calificaciones.dto.CalificacionesRespuesta;
 import ec.edu.ups.gestioneducativa.calificaciones.dto.NotaFinalRespuesta;
+import ec.edu.ups.gestioneducativa.calificaciones.dto.RectificacionSolicitud;
+import ec.edu.ups.gestioneducativa.calificaciones.dto.RectificacionRespuesta;
 import ec.edu.ups.gestioneducativa.calificaciones.model.Acta;
 import ec.edu.ups.gestioneducativa.calificaciones.model.Calificacion;
 import ec.edu.ups.gestioneducativa.calificaciones.model.ComponenteEvaluacion;
 import ec.edu.ups.gestioneducativa.calificaciones.model.ConfiguracionEvaluacion;
 import ec.edu.ups.gestioneducativa.calificaciones.model.EstadoCalificacion;
 import ec.edu.ups.gestioneducativa.calificaciones.model.NotaFinal;
+import ec.edu.ups.gestioneducativa.calificaciones.model.Rectificacion;
 import ec.edu.ups.gestioneducativa.calificaciones.repository.ActaEvaluacionRepository;
 import ec.edu.ups.gestioneducativa.calificaciones.repository.AsignacionDocenteCalificacionRepository;
 import ec.edu.ups.gestioneducativa.calificaciones.repository.CalificacionEvaluacionRepository;
@@ -18,6 +21,7 @@ import ec.edu.ups.gestioneducativa.calificaciones.repository.ConfiguracionEvalua
 import ec.edu.ups.gestioneducativa.calificaciones.repository.DetalleCalificacionRepository;
 import ec.edu.ups.gestioneducativa.calificaciones.repository.GrupoEvaluacionRepository;
 import ec.edu.ups.gestioneducativa.calificaciones.repository.NotaFinalEvaluacionRepository;
+import ec.edu.ups.gestioneducativa.calificaciones.repository.RectificacionEvaluacionRepository;
 import ec.edu.ups.gestioneducativa.common.contract.UsuarioContexto;
 import ec.edu.ups.gestioneducativa.common.exception.AuthenticationRequiredException;
 import ec.edu.ups.gestioneducativa.common.exception.AuthorizationDeniedException;
@@ -51,13 +55,15 @@ public class CalificacionService {
     private final AsignacionDocenteCalificacionRepository asignaciones;
     private final ActaEvaluacionRepository actas;
     private final NotaFinalEvaluacionRepository notasFinales;
+    private final RectificacionEvaluacionRepository rectificaciones;
     private final AccesoModuloService acceso;
 
     public CalificacionService(CalificacionEvaluacionRepository calificaciones,
             ConfiguracionEvaluacionRepository configuraciones, ComponenteEvaluacionRepository componentes,
             DetalleCalificacionRepository detalles, GrupoEvaluacionRepository grupos,
             AsignacionDocenteCalificacionRepository asignaciones, ActaEvaluacionRepository actas,
-            NotaFinalEvaluacionRepository notasFinales, AccesoModuloService acceso) {
+            NotaFinalEvaluacionRepository notasFinales, RectificacionEvaluacionRepository rectificaciones,
+            AccesoModuloService acceso) {
         this.calificaciones = calificaciones;
         this.configuraciones = configuraciones;
         this.componentes = componentes;
@@ -66,6 +72,7 @@ public class CalificacionService {
         this.asignaciones = asignaciones;
         this.actas = actas;
         this.notasFinales = notasFinales;
+        this.rectificaciones = rectificaciones;
         this.acceso = acceso;
     }
 
@@ -110,11 +117,11 @@ public class CalificacionService {
     public CalificacionComponenteRespuesta publicar(Integer idDetalle, Integer idComponente) {
         acceso.exigir("calificaciones", "publicar");
         Contexto contexto = cargarContextoBloqueado(idDetalle);
-        exigirActaAbierta(contexto.grupo().getIdGrupo());
         ConfiguracionEvaluacion configuracion = activa(contexto.grupo().getIdGrupo());
         ComponenteEvaluacion componente = componente(idComponente, configuracion, contexto.grupo().getIdGrupo());
         Calificacion calificacion = calificaciones.findByIdDetalleAndIdComponente(idDetalle, idComponente)
                 .orElseThrow(() -> new ResourceNotFoundException("No existe una calificación registrada para el componente"));
+        exigirActaAbiertaOSecuenciaRectificada(idDetalle, contexto.grupo().getIdGrupo(), calificacion.getIdCalificacion());
         exigirMismaConfiguracion(calificacion, configuracion);
         if (!REGISTRADA.equals(calificacion.getEstado()) || calificacion.getValor() == null) {
             throw new ConflictException("Solo se pueden publicar calificaciones registradas y no publicadas");
@@ -163,7 +170,7 @@ public class CalificacionService {
     public NotaFinalRespuesta calcularNotaFinal(Integer idDetalle) {
         acceso.exigir("calificaciones", "calcular");
         Contexto contexto = cargarContextoBloqueado(idDetalle);
-        exigirActaAbierta(contexto.grupo().getIdGrupo());
+        exigirActaAbiertaOSecuenciaRectificada(idDetalle, contexto.grupo().getIdGrupo());
         ConfiguracionEvaluacion configuracion = activa(contexto.grupo().getIdGrupo());
         List<ComponenteEvaluacion> componentesConfigurados = validarConfiguracion(configuracion, contexto.grupo().getIdGrupo());
         NotaFinal notaFinal = bloquearNotaFinal(idDetalle).orElseGet(() -> nuevaNotaFinal(contexto, configuracion));
@@ -192,7 +199,7 @@ public class CalificacionService {
     public NotaFinalRespuesta publicarNotaFinal(Integer idDetalle) {
         acceso.exigir("calificaciones", "publicar");
         Contexto contexto = cargarContextoBloqueado(idDetalle);
-        exigirActaAbierta(contexto.grupo().getIdGrupo());
+        exigirActaAbiertaOSecuenciaRectificada(idDetalle, contexto.grupo().getIdGrupo());
         ConfiguracionEvaluacion configuracion = activa(contexto.grupo().getIdGrupo());
         List<ComponenteEvaluacion> componentesConfigurados = validarConfiguracion(configuracion, contexto.grupo().getIdGrupo());
         NotaFinal notaFinal = bloquearNotaFinal(idDetalle)
@@ -225,6 +232,130 @@ public class CalificacionService {
             }
             return respuesta(nota);
         }).orElseGet(() -> new NotaFinalRespuesta(idDetalle, detalle.getIdGrupo(), null, null, NO_REGISTRADA, null));
+    }
+
+    @Transactional
+    public RectificacionRespuesta rectificarCalificacion(Integer idDetalle, Integer idCalificacion, RectificacionSolicitud solicitud) {
+        UsuarioContexto actor = acceso.exigir("calificaciones", "rectificar");
+        Calificacion calificacion = calificaciones.findById(idCalificacion)
+                .orElseThrow(() -> new ResourceNotFoundException("No existe la calificación solicitada"));
+        if (!Objects.equals(calificacion.getIdDetalle(), idDetalle)) {
+            throw new ResourceNotFoundException("La calificación no corresponde al detalle indicado");
+        }
+        Grupo grupo = grupos.bloquearPorId(calificacion.getIdGrupo())
+                .orElseThrow(() -> new ResourceNotFoundException("No existe el grupo de la calificación"));
+        Contexto contexto = cargarContextoBloqueado(calificacion.getIdDetalle());
+        if (!Objects.equals(contexto.grupo().getIdGrupo(), grupo.getIdGrupo())) {
+            throw new ConflictException("La calificación no corresponde al grupo del detalle de matrícula");
+        }
+        if (calificacion.getValor() == null || NO_REGISTRADA.equals(calificacion.getEstado())) {
+            throw new ConflictException("Solo se pueden rectificar calificaciones con un valor registrado");
+        }
+        ConfiguracionEvaluacion configuracion = configuraciones.findById(calificacion.getIdConfiguracion())
+                .filter(c -> Objects.equals(c.getIdGrupo(), grupo.getIdGrupo()))
+                .orElseThrow(() -> new ConflictException("La calificación referencia una configuración incompatible"));
+        ComponenteEvaluacion componente = componente(calificacion.getIdComponente(), configuracion, grupo.getIdGrupo());
+        BigDecimal nuevoValor = validarValor(solicitud.nuevoValor(), configuracion);
+        BigDecimal anterior = calificacion.getValor();
+
+        NotaFinal notaFinal = bloquearNotaFinal(calificacion.getIdDetalle()).orElse(null);
+        calificacion.setValor(nuevoValor);
+        calificacion.setEstado(REGISTRADA);
+        calificaciones.saveAndFlush(calificacion);
+        Rectificacion rectificacion = nuevaRectificacion(calificacion.getIdCalificacion(), null, anterior,
+                nuevoValor, actor, solicitud.motivo());
+        rectificacion.setCalificacion(calificacion);
+        rectificacion = rectificaciones.saveAndFlush(rectificacion);
+        if (notaFinal != null && Objects.equals(notaFinal.getIdConfiguracion(), configuracion.getIdConfiguracion())) {
+            invalidarFinal(notaFinal);
+        }
+        acceso.auditar("RECTIFICAR_CALIFICACION", "rectificacion", rectificacion.getIdRectificacion().toString());
+        return respuesta(rectificacion, "CALIFICACION", REGISTRADA);
+    }
+
+    @Transactional
+    public RectificacionRespuesta rectificarNotaFinal(Integer idDetalle, RectificacionSolicitud solicitud) {
+        UsuarioContexto actor = acceso.exigir("calificaciones", "rectificar");
+        Contexto contexto = cargarContextoBloqueado(idDetalle);
+        ConfiguracionEvaluacion configuracion = activa(contexto.grupo().getIdGrupo());
+        List<ComponenteEvaluacion> componentesConfigurados = validarConfiguracion(configuracion, contexto.grupo().getIdGrupo());
+        NotaFinal notaFinal = bloquearNotaFinal(idDetalle)
+                .orElseThrow(() -> new ResourceNotFoundException("No existe una nota final para rectificar"));
+        exigirConfiguracionFinalCompatible(notaFinal, configuracion);
+        if (notaFinal.getValor() == null || NO_REGISTRADA.equals(notaFinal.getEstado())) {
+            throw new ConflictException("Solo se puede rectificar una nota final con valor calculado");
+        }
+        BigDecimal nuevoValor = validarValor(solicitud.nuevoValor(), configuracion);
+        BigDecimal valorCalculado = calcularValor(idDetalle, contexto.grupo().getIdGrupo(), configuracion, componentesConfigurados)
+                .orElseThrow(() -> new ConflictException("No se puede rectificar la nota final mientras falten componentes"));
+        if (nuevoValor.compareTo(valorCalculado) != 0) {
+            throw new ConflictException("La nota final rectificada debe coincidir con el cálculo ponderado vigente");
+        }
+        BigDecimal anterior = notaFinal.getValor();
+        notaFinal.setValor(nuevoValor);
+        notaFinal.setIdConfiguracion(configuracion.getIdConfiguracion());
+        notaFinal.setEstado(REGISTRADA);
+        notaFinal.setFechaCalculo(OffsetDateTime.now(ZoneOffset.UTC));
+        notasFinales.saveAndFlush(notaFinal);
+        Rectificacion rectificacion = nuevaRectificacion(null, idDetalle, anterior, nuevoValor, actor, solicitud.motivo());
+        rectificacion = rectificaciones.saveAndFlush(rectificacion);
+        acceso.auditar("RECTIFICAR_NOTA_FINAL", "rectificacion", rectificacion.getIdRectificacion().toString());
+        return respuesta(rectificacion, "NOTA_FINAL", REGISTRADA);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean notaFinalPublicadaVigente(Integer idDetalle, Integer idGrupo) {
+        DetalleMatricula detalle = detalles.findById(idDetalle).orElse(null);
+        if (detalle == null || !Objects.equals(detalle.getIdGrupo(), idGrupo)) return false;
+        ConfiguracionEvaluacion configuracion = configuraciones.findByIdGrupoAndActivaTrue(idGrupo).orElse(null);
+        NotaFinal nota = notasFinales.findById(idDetalle).orElse(null);
+        if (configuracion == null || nota == null || !PUBLICADA.equals(nota.getEstado()) || nota.getValor() == null
+                || !Objects.equals(nota.getIdGrupo(), idGrupo)
+                || !Objects.equals(nota.getIdConfiguracion(), configuracion.getIdConfiguracion())) return false;
+        try {
+            List<ComponenteEvaluacion> lista = validarConfiguracion(configuracion, idGrupo);
+            Optional<BigDecimal> valor = calcularValor(idDetalle, idGrupo, configuracion, lista);
+            return valor.isPresent() && valor.get().compareTo(nota.getValor()) == 0;
+        } catch (ConflictException | BusinessRuleException ex) {
+            return false;
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public int contarNotasFinalesPendientes(Integer idGrupo) {
+        return (int) detalles.findAllByIdGrupoOrderByIdDetalle(idGrupo).stream()
+                .filter(d -> !notaFinalPublicadaVigente(d.getIdDetalle(), idGrupo)).count();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Rectificacion> historialRectificaciones(Integer idGrupo) {
+        return rectificaciones.historialPorGrupo(idGrupo);
+    }
+
+    private Rectificacion nuevaRectificacion(Integer idCalificacion, Integer idDetalle,
+            BigDecimal anterior, BigDecimal nuevo, UsuarioContexto actor, String motivo) {
+        Rectificacion rectificacion = new Rectificacion();
+        rectificacion.setIdCalificacion(idCalificacion);
+        rectificacion.setIdDetalle(idDetalle);
+        rectificacion.setValorAnterior(anterior);
+        rectificacion.setValorNuevo(nuevo);
+        rectificacion.setIdAutor(actor.idUsuario());
+        // La SRS define una autorización por permiso; no establece aprobación en dos pasos.
+        rectificacion.setIdAutorizador(actor.idUsuario());
+        rectificacion.setFecha(OffsetDateTime.now(ZoneOffset.UTC));
+        rectificacion.setMotivo(motivo.trim());
+        return rectificacion;
+    }
+
+    private RectificacionRespuesta respuesta(Rectificacion rectificacion, String tipo, String estado) {
+        Integer idDetalle = rectificacion.getIdDetalle();
+        if (idDetalle == null && rectificacion.getCalificacion() != null) {
+            idDetalle = rectificacion.getCalificacion().getIdDetalle();
+        }
+        return new RectificacionRespuesta(rectificacion.getIdRectificacion(), tipo, rectificacion.getIdCalificacion(),
+                idDetalle, rectificacion.getValorAnterior(), rectificacion.getValorNuevo(),
+                rectificacion.getIdAutor(), rectificacion.getIdAutorizador(), rectificacion.getFecha(),
+                rectificacion.getMotivo(), estado);
     }
 
     private Contexto cargarContextoBloqueado(Integer idDetalle) {
@@ -280,6 +411,24 @@ public class CalificacionService {
     private void exigirActaAbierta(Integer idGrupo) {
         actas.findByIdGrupo(idGrupo).filter(a -> "CERRADA".equalsIgnoreCase(a.getEstado()))
                 .ifPresent(a -> { throw new ConflictException("El acta está cerrada; los cambios ordinarios requieren rectificación RF-24"); });
+    }
+
+    private void exigirActaAbiertaOSecuenciaRectificada(Integer idDetalle, Integer idGrupo) {
+        actas.findByIdGrupo(idGrupo).filter(a -> "CERRADA".equalsIgnoreCase(a.getEstado())).ifPresent(acta -> {
+            if (acta.getFechaCierre() == null
+                    || !rectificaciones.existePosteriorAlCierre(idDetalle, acta.getFechaCierre())) {
+                throw new ConflictException("El acta está cerrada; se requiere una rectificación autorizada posterior al cierre");
+            }
+        });
+    }
+
+    private void exigirActaAbiertaOSecuenciaRectificada(Integer idDetalle, Integer idGrupo, Integer idCalificacion) {
+        actas.findByIdGrupo(idGrupo).filter(a -> "CERRADA".equalsIgnoreCase(a.getEstado())).ifPresent(acta -> {
+            if (acta.getFechaCierre() == null
+                    || !rectificaciones.existeParaCalificacionPosteriorAlCierre(idCalificacion, acta.getFechaCierre())) {
+                throw new ConflictException("El acta está cerrada; se requiere rectificar esta calificación después del cierre");
+            }
+        });
     }
 
     private Optional<NotaFinal> bloquearNotaFinal(Integer idDetalle) {

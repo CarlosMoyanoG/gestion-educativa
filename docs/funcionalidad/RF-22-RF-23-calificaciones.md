@@ -23,11 +23,11 @@ Swagger/OpenAPI se encuentra en `/swagger-ui.html` y `/v3/api-docs`. Las descrip
 - El detalle de matrícula, grupo, configuración activa, componente, versión y asignación vigente deben corresponder. No se combinan calificaciones históricas con la configuración activa.
 - Los estados conservan los valores `no_registrada`, `registrada_no_publicada` y `publicada`. La ausencia es `null`, nunca cero. Estudiantes solo consultan sus propias notas publicadas; los valores no publicados se ocultan.
 - La nota final es `SUMA(nota × peso) / 100`, con `BigDecimal` y redondeo `HALF_UP` a dos decimales. Los pesos deben ser no negativos y sumar exactamente 100. Con 8 al 40 % y 9 al 60 %, el resultado es 8.60. Si falta un componente, la nota permanece `null` y `no_registrada`.
-- Calcular no publica. La publicación comprueba de nuevo que el cálculo corresponde a las notas actuales. Una modificación ordinaria invalida la nota final dentro de la misma transacción; las notas o actas publicadas/cerradas requieren el futuro procedimiento RF-24.
+- Calcular no publica. La publicación comprueba de nuevo que el cálculo corresponde a las notas actuales. Una modificación ordinaria invalida la nota final dentro de la misma transacción; las notas publicadas o las actas cerradas solo admiten el procedimiento autorizado de RF-24.
 - Las escrituras bloquean primero el grupo y luego el detalle de matrícula; también bloquean la fila de nota final cuando existe. Auditoría y persistencia forman parte de la transacción.
 
 ## Validación y límites
 
 La prueba `CalificacionControllerIntegrationTest` ejercita los endpoints contra PostgreSQL de pruebas con registros sintéticos revertidos por transacción. Los adaptadores de seguridad/auditoría son mocks solo en este contexto. Ejecutar `.mvnw.cmd --batch-mode --no-transfer-progress clean verify` (o `bash ./mvnw --batch-mode --no-transfer-progress clean verify`) con el perfil `test` y PostgreSQL en el puerto 5434. La base de desarrollo no se usa para pruebas.
 
-La integración efectiva con los módulos de seguridad y auditoría está pendiente. RF-24 (rectificaciones), RF-26 en adelante y las consultas de API académica externa no se implementan aquí. No se añadieron migraciones: el esquema V4 permite persistir el comportamiento descrito. Cualquier ambigüedad del acta o del rol de coordinación debe resolverse al integrar la política de Pedro.
+La integración efectiva con los módulos de seguridad y auditoría está pendiente. RF-24 se documenta en `RF-24-actas-rectificaciones.md`; RF-26 en adelante y las consultas de API académica externa no se implementan aquí. No se añadieron migraciones: el esquema V4 permite persistir el comportamiento descrito. La autorización efectiva depende de la política productiva de Pedro.
