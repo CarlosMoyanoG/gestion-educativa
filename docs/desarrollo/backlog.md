@@ -355,12 +355,13 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 ## Issue RF-26 — Consulta académica completa
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-26; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Estado:** Implementación local con consulta REPEATABLE_READ, DTO y OpenAPI; integración productiva de `ConsumidoresApiContract` pendiente.
+- **Descripción:** Exponer consulta académica completa por cédula y código de período, conservar matrículas/componentes sin notas y ocultar valores no publicados.
 - **Requerimientos:** RF-26, RN-04.
 - **Dependencias:** RF-06, RF-04, RF-22 a RF-24.
-- **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /consultas-academicas/calificaciones (propuesta; alinear con convención API).
+- **Criterios de aceptación:** CP-06; RN-04; validación con PostgreSQL.
+- **Pruebas realizadas:** `ConsultaAcademicaIntegrationTest` cubre materias completas, valores publicados/no publicados y final ausente.
+- **Endpoint:** GET `/api/v1/consultas-academicas/calificaciones?cedula=...&periodo=...`.
 - **Paquetes autorizados:** api/**, common/contract/**.
 - **Contratos que debe implementar:** ConsultaAcademicaCompletaContract, PeriodosConsultaContract.
 - **Prioridad:** P0.
@@ -369,12 +370,13 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 ## Issue RF-27 — Respuestas HTTP de la API académica
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-27; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Estado:** Implementación local de los códigos y orden de validación; dependen de los adaptadores productivos de identidad y catálogos.
+- **Descripción:** Responder los códigos definidos en RF-27 y emitir errores ProblemDetail sin revelar información de notas pendientes.
 - **Requerimientos:** RF-27.
 - **Dependencias:** RF-26.
-- **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /consultas-academicas/calificaciones (propuesta; alinear con convención API).
+- **Criterios de aceptación:** CP-07; autenticación antes de parámetros; autorización antes de búsqueda; 400/401/403/404/200 según caso.
+- **Pruebas realizadas:** `ConsultaAcademicaIntegrationTest` verifica autenticación ausente, parámetro omitido, falta de permiso, estudiante/período inexistentes y lista vacía.
+- **Endpoint:** GET `/api/v1/consultas-academicas/calificaciones?cedula=...&periodo=...`.
 - **Paquetes autorizados:** api/**, common/exception/**.
 - **Contratos que debe implementar:** ProblemDetail.
 - **Prioridad:** P0.
@@ -383,14 +385,15 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 ## Issue RF-28 — Trazabilidad de consultas API
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-28; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Estado:** Persistencia local sobre la entidad/tabla V1 con transacción REQUIRES_NEW. La identificación del consumidor se almacena solo si el contrato de seguridad la determina.
+- **Descripción:** Persistir fecha, consumidor opcional, ID de solicitud y respuesta HTTP sin credenciales, parámetros o información académica.
 - **Requerimientos:** RF-28, RNF-02.
 - **Dependencias:** RF-26, RF-27.
-- **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
+- **Criterios de aceptación:** CP-07; persistir respuestas exitosas y rechazadas fuera del rollback de la consulta.
+- **Pruebas realizadas:** `ConsultaAcademicaIntegrationTest` comprueba registros 200/400/401/403/404 en PostgreSQL.
 - **Endpoints previstos:** /consultas-academicas/calificaciones (propuesta; alinear con convención API).
 - **Paquetes autorizados:** api/**.
-- **Contratos que debe implementar:** ConsumidoresApiContract.
+- **Contratos que consume:** ConsumidoresApiContract.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 6.
 

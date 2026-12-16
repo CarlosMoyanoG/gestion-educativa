@@ -29,4 +29,4 @@ Mateo no inicia ni confirma una transacción independiente. No se usa llamada re
 
 ## Base y API
 
-Las restricciones FK/UNIQUE/CHECK rechazan combinaciones imposibles. Se traducen a respuestas ProblemDetail sin filtrar detalles SQL. Para la lectura RF-26, usar transacción de solo lectura con un snapshot consistente y preservar las filas de matrículas/componentes aunque no haya calificación. Valores no publicados se mapean a `null`; publicado cero se conserva. Registrar hora e id de solicitud sin secretos.
+Las restricciones FK/UNIQUE/CHECK rechazan combinaciones imposibles. Se traducen a respuestas ProblemDetail sin filtrar detalles SQL. Para la lectura RF-26, usar transacción de solo lectura `REPEATABLE_READ` con snapshot consistente y preservar las filas de matrículas/componentes aunque no haya calificación. Valores no publicados se mapean a `null`; publicado cero se conserva. La traza RF-28 se registra al terminar el flujo HTTP en una transacción `REQUIRES_NEW` para sobrevivir al rollback de consulta; solo persiste hora, ID de consumidor legítimamente identificado, ID de solicitud y código HTTP.
