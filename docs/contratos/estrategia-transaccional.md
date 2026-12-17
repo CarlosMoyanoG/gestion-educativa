@@ -27,6 +27,8 @@ RF-05 serializa por bloqueo de fila de grupo, desactiva la configuración anteri
 
 Mateo no inicia ni confirma una transacción independiente. No se usa llamada remota, evento asíncrono ni transacción separada entre módulos. Totales y balance entre filas son validaciones del servicio, no CHECK ni triggers.
 
+La implementación local expone `POST /api/v1/transacciones-caja` y consulta individual por UUID. Un bloqueo advisory transaccional de PostgreSQL serializa reintentos del mismo UUID; PK/UNIQUE de V4 siguen siendo la defensa final. La emisión debe dejar el comprobante en estado `EMITIDO` y sus líneas visibles en la transacción actual. La categoría `servicioEducativo` se recibe explícitamente porque V4 no la conserva en la transacción de caja. El esquema tampoco incluye vigencia en `mapeo_contable`: se valida la actividad de ambas cuentas vía contrato, pero no puede comprobarse un estado activo del propio mapeo. No se alteró V1–V4. Seguridad, auditoría, cuentas y emisor requieren sus adaptadores productivos; sin ellos, la operación no confirma y devuelve error controlado.
+
 ## Base y API
 
 Las restricciones FK/UNIQUE/CHECK rechazan combinaciones imposibles. Se traducen a respuestas ProblemDetail sin filtrar detalles SQL. Para la lectura RF-26, usar transacción de solo lectura `REPEATABLE_READ` con snapshot consistente y preservar las filas de matrículas/componentes aunque no haya calificación. Valores no publicados se mapean a `null`; publicado cero se conserva. La traza RF-28 se registra al terminar el flujo HTTP en una transacción `REQUIRES_NEW` para sobrevivir al rollback de consulta; solo persiste hora, ID de consumidor legítimamente identificado, ID de solicitud y código HTTP.

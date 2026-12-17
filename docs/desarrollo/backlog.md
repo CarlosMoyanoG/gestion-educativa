@@ -400,12 +400,12 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 ## Issue RF-29 — Movimientos de caja
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-29; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Descripción:** Implementación local de RF-29 en `TransaccionCajaService` y `TransaccionCajaController`; documenta el contrato REST en OpenAPI y expone DTO, no entidades JPA. La integración productiva requiere los adaptadores indicados en la documentación funcional.
 - **Requerimientos:** RF-29, RN-05.
 - **Dependencias:** RF-03.
-- **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /transacciones-caja (propuesta; alinear con convención API).
+- **Criterios de aceptación:** validación, autenticación/autorización por contrato, operación atómica con asiento, consulta DTO y errores controlados; integración productiva pendiente.
+- **Pruebas realizadas:** `TransaccionCajaIntegrationTest` verifica PostgreSQL, validación, autorización de prueba, rollback e idempotencia.
+- **Endpoints:** `POST /api/v1/transacciones-caja`, `GET /api/v1/transacciones-caja/{idTransaccion}`.
 - **Paquetes autorizados:** contabilidad/**.
 - **Contratos que debe implementar:** ComandoCaja, TransaccionesFinancierasContract.
 - **Prioridad:** P0.
@@ -414,12 +414,12 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 ## Issue RF-30 — Asiento balanceado e idempotencia
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-30; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Descripción:** Implementación local de asiento balanceado e idempotencia UUID; obtiene cuentas desde el mapeo configurado y valida cuentas activas mediante contrato. Integración productiva pendiente.
 - **Requerimientos:** RF-30, RN-05.
 - **Dependencias:** RF-29, RF-03, RF-21.
-- **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /transacciones-caja (propuesta; alinear con convención API).
+- **Criterios de aceptación:** generación automática y atómica, balance, trazabilidad, UUID idempotente y conflicto ante payload incompatible; validar errores controlados.
+- **Pruebas realizadas:** `TransaccionCajaIntegrationTest` verifica balance, rollback por mapeo/cuenta, emisión/auditoría fallidas, reintento y concurrencia con PostgreSQL.
+- **Endpoints:** `POST /api/v1/transacciones-caja`, `GET /api/v1/transacciones-caja/{idTransaccion}`.
 - **Paquetes autorizados:** contabilidad/**.
 - **Contratos que debe implementar:** CuentasActivasContract, EmisionComprobanteContract.
 - **Prioridad:** P0.

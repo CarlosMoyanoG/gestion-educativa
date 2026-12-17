@@ -5,7 +5,7 @@ La asignación funcional coincide con el plan de desarrollo T02.03 y la distribu
 | Integrante | Responsabilidades según el plan | RF asignados | Rama | Issue principal | Estado |
 |---|---|---|---|---:|---|
 | Pedro José González | Seguridad, auditoría, matrícula y concurrencia | RF-01, RF-02, RF-18, RF-19, RF-20 | `feature/pedro` | #1 | Pendientes |
-| Carlos Moyano | Evaluación, calificaciones, actas, API académica y contabilidad | RF-05, RF-22, RF-23, RF-24, RF-26, RF-27, RF-28, RF-29, RF-30 | `feature/carlos` | #2 | RF-05/22/23/24 implementados parcialmente; RF-26/27/28 implementados localmente con integración de seguridad/personas/períodos pendiente; RF-29/30 pendientes |
+| Carlos Moyano | Evaluación, calificaciones, actas, API académica y contabilidad | RF-05, RF-22, RF-23, RF-24, RF-26, RF-27, RF-28, RF-29, RF-30 | `feature/carlos` | #2 | RF-05/22/23/24 implementados parcialmente; RF-26/27/28 implementados localmente con integración de seguridad/personas/períodos pendiente; RF-29/30 implementados localmente con integración productiva de seguridad/auditoría/cuentas activas/comprobantes pendiente |
 | Juan Rodríguez | Períodos, personas, oferta académica, horarios | RF-04, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-33 | `feature/juan` | #4 | Pendientes |
 | Mateo Orellana | Plan de cuentas, rubros, comprobantes, certificados y reportes | RF-03, RF-17, RF-21, RF-25, RF-31, RF-32, RF-34 | `feature/mateo` | #5 | Pendientes |
 
