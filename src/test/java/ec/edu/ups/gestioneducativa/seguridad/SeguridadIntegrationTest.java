@@ -242,6 +242,40 @@ class SeguridadIntegrationTest {
                         password);
     }
 
+    @Autowired
+    ec.edu.ups.gestioneducativa.common.contract.ConsumidoresApiContract consumidores;
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void consumidorRequiereClaveEstadoYPermisoExplicito() {
+        jdbc.update("""
+                INSERT INTO consumidor_api (identificador,nombre,activo,permite_consulta_academica,hash_credencial)
+                VALUES (?, 'Prueba', true, true, ?)
+                """, admin, passwordEncoder.encode(password));
+        String permiso = "consulta_academica";
+        assertThat(consumidores.autenticarYAutorizar(admin, password, permiso).resultado().name())
+                .isEqualTo("AUTENTICADO_AUTORIZADO");
+        assertThat(consumidores.autenticarYAutorizar(admin, "incorrecta", permiso).idConsumidor()).isNull();
+        assertThat(consumidores.autenticarYAutorizar(admin, password, "otro").resultado().name())
+                .isEqualTo("SIN_PERMISO");
+        jdbc.update("UPDATE consumidor_api SET activo=false WHERE identificador=?", admin);
+        assertThat(consumidores.autenticarYAutorizar(admin, password, permiso).resultado().name())
+                .isEqualTo("INACTIVO");
+    }
+
+    @Test
+    void protegeValidacionYDocumentaSeleccion() throws Exception {
+        var cliente = cliente();
+        String ruta = "/api/v1/matriculas/validaciones";
+        assertThat(get(cliente, "/v3/api-docs").body()).contains(ruta);
+        assertThat(login(cliente, admin).statusCode()).isEqualTo(204);
+        assertThat(enviarJson(cliente, "POST", ruta, "{}", csrf(cliente)).statusCode()).isEqualTo(403);
+        jdbc.update("INSERT INTO permiso_perfil (id_perfil, modulo, leer, crear, editar, aprobar) VALUES (?, 'matricula', true, true, false, false)", perfilAdmin);
+        var respuesta = enviarJson(cliente, "POST", ruta, "{}", csrf(cliente));
+        assertThat(respuesta.statusCode()).isEqualTo(400);
+        assertThat(respuesta.body()).contains("fields", "idEstudiante", "grupos", "idPeriodo");
+    }
+
     @Test
     void deniegaAccesoSinAutenticacion() throws Exception {
 

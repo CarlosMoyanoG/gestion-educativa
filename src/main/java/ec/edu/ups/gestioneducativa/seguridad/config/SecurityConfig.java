@@ -86,6 +86,10 @@ public class SecurityConfig {
                     ).access((a, c) -> new AuthorizationDecision(
                             seguridad.autorizado("seguridad", "editar")))
 
+                    .requestMatchers(HttpMethod.POST, "/api/v1/matriculas/validaciones")
+                    .access((a, c) -> new AuthorizationDecision(
+                            seguridad.autorizado("matricula", "crear")))
+
                     .anyRequest().denyAll())
 
             .formLogin(login -> login
