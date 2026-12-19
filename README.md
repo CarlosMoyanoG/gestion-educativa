@@ -94,7 +94,7 @@ Las entidades, contratos y migraciones compartidas son infraestructura; no acred
 
 ## Documentación y colaboración
 
-Consulta [docs/](docs/README.md) para SRS, SDD, modelo, contratos, casos de prueba, planificación y declaraciones de IA. Se conservan el plan de desarrollo y el manual de Git originales. Para ramas, Issues, revisiones, PR y commits, sigue [docs/desarrollo/guia-git.md](docs/desarrollo/guia-git.md) y el Manual_Git_GitHub_Grupo11.docx. Configura manualmente la URL de clonación y las reglas de protección cuando el repositorio se publique.
+Consulta [docs/](docs/README.md) para SRS, SDD, modelo, contratos, casos de prueba, planificación y declaraciones de IA. Para ramas, Issues, revisiones, PR y commits, sigue [docs/desarrollo/guia-git.md](docs/desarrollo/guia-git.md).
 
 Detén contenedores sin borrar sus datos con `docker compose stop postgres` y `docker compose --profile test stop postgres-test`. No uses comandos que eliminen volúmenes.
 

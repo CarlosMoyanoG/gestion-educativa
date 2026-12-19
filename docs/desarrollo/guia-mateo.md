@@ -51,4 +51,4 @@ La auditoría de escrituras requiere `AuditoriaContract` de Pedro. Certificados 
 
 Para comprobar la integración se usa PostgreSQL de pruebas según el README y `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify`. Las pruebas de integración usan una implementación de auditoría exclusiva de pruebas y revierten sus datos.
 
-El 19 de diciembre de 2026, `clean verify` terminó correctamente con PostgreSQL 16.16 y Java 25.0.4, compilando para Java 21. Se ejecutaron 31 pruebas sin fallos ni omisiones. SpringDoc emitió advertencias de conversión de esquemas durante la consulta de OpenAPI, aunque la prueba HTTP respondió 200. Queda pendiente comprobar la integración con los contratos reales de los compañeros.
+El 19 de diciembre de 2026, `clean verify` terminó correctamente con PostgreSQL 16.16 y Java 25.0.4, compilando para Java 21. Se ejecutaron 32 pruebas sin fallos ni omisiones. SpringDoc emitió advertencias de conversión de esquemas durante la consulta de OpenAPI, aunque la prueba HTTP respondió 200. Queda pendiente comprobar la integración con los contratos reales de los compañeros.
