@@ -27,6 +27,14 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
+    @org.springframework.web.bind.annotation.ExceptionHandler(UsuarioService.CatalogoNoDisponible.class)
+    public org.springframework.http.ProblemDetail catalogo(jakarta.servlet.http.HttpServletRequest request) {
+        var error = org.springframework.http.ProblemDetail.forStatusAndDetail(
+                org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, "Catálogo de personas no disponible");
+        error.setProperty("path", request.getRequestURI());
+        return error;
+    }
+
     @PostMapping
     @Operation(summary = "Crear un usuario")
     public ResponseEntity<UsuarioResponse> crear(

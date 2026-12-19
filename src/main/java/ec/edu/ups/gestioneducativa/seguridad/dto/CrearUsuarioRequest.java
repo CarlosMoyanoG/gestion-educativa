@@ -22,7 +22,9 @@ public record CrearUsuarioRequest(
     Integer idPerfil,
 
     @NotBlank
-    String contrasena
+    String contrasena,
+    @Size(max = 20) @jakarta.validation.constraints.Pattern(regexp = "\\S+") String idEstudiante,
+    @Size(max = 20) @jakarta.validation.constraints.Pattern(regexp = "\\S+") String idDocente
 
 ) {
     @Override

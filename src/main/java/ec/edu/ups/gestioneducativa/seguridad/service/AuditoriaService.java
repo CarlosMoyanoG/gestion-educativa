@@ -36,7 +36,7 @@ public class AuditoriaService implements AuditoriaContract {
 
         Integer idUsuario = seguridadContract.usuarioActual()
                 .map(UsuarioContexto::idUsuario)
-                .orElse(null);
+                .orElseThrow(() -> new IllegalStateException("La auditoría requiere un usuario activo"));
 
         Auditoria auditoria = new Auditoria();
 

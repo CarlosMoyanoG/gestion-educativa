@@ -20,6 +20,7 @@ public class SeleccionController {
         this.servicio = servicio;
     }
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "ValidacionMatricula")
     public record Resultado(boolean valida) {}
 
     @PostMapping("/validaciones")

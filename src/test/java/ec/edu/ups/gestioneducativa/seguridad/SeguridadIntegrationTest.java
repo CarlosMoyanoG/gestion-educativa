@@ -253,6 +253,8 @@ class SeguridadIntegrationTest {
                 VALUES (?, 'Prueba', true, true, ?)
                 """, admin, passwordEncoder.encode(password));
         String permiso = "consulta_academica";
+        assertThat(consumidores.autenticarYAutorizar(admin, password, "permite_consulta_academica")
+                .resultado().name()).isEqualTo("AUTENTICADO_AUTORIZADO");
         assertThat(consumidores.autenticarYAutorizar(admin, password, permiso).resultado().name())
                 .isEqualTo("AUTENTICADO_AUTORIZADO");
         assertThat(consumidores.autenticarYAutorizar(admin, "incorrecta", permiso).idConsumidor()).isNull();
@@ -507,5 +509,95 @@ class SeguridadIntegrationTest {
 
         assertThat(get(cliente, "/api/v1/usuarios")
                 .statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void reactivarNoRestauraLaSesion() throws Exception {
+        var operador = cliente();
+        var sesion = cliente();
+        assertThat(login(operador, admin).statusCode()).isEqualTo(204);
+        assertThat(login(sesion, lector).statusCode()).isEqualTo(204);
+        for (boolean activo : new boolean[]{false, true}) {
+            assertThat(enviarJson(operador, "PATCH", "/api/v1/usuarios/" + usuarioLector + "/estado",
+                    "{\"activo\":" + activo + "}", csrf(operador)).statusCode()).isEqualTo(200);
+        }
+        assertThat(get(sesion, "/api/v1/auth/me").statusCode()).isEqualTo(401);
+        assertThat(login(cliente(), lector).statusCode()).isEqualTo(204);
+    }
+
+    @Test
+    void vinculoInvalidoNoPersiste() throws Exception {
+        var c = cliente();
+        assertThat(login(c, admin).statusCode()).isEqualTo(204);
+        String json = nuevoUsuarioJson().replace("{", "{\"idEstudiante\":\" \",");
+        var respuesta = enviarJson(c, "POST", "/api/v1/usuarios", json, csrf(c));
+        assertThat(respuesta.statusCode()).isEqualTo(400);
+        assertThat(respuesta.body()).contains("fields", "idEstudiante").doesNotContain(password);
+        assertThat(jdbc.queryForObject("select count(*) from usuario where identificador=?",
+                Integer.class, "nuevo-test-" + sufijo)).isZero();
+    }
+
+    @Test
+    void swaggerPublicaOperacionesYEsquemas() throws Exception {
+        var c = cliente();
+        var docs = get(c, "/v3/api-docs");
+        assertThat(docs.statusCode()).isEqualTo(200);
+        assertThat(docs.body()).contains("/api/v1/auth/login", "/api/v1/auth/logout",
+                "X-CSRF-TOKEN", "JSESSIONID", "/api/v1/matriculas/confirmaciones");
+        assertThat(docs.body()).contains("#/components/schemas/ConfirmacionMatricula",
+                "#/components/schemas/ValidacionMatricula");
+        var ui = get(c, "/swagger-ui/index.html");
+        assertThat(ui.statusCode()).isEqualTo(200);
+        assertThat(ui.body()).contains("Swagger UI");
+    }
+
+    @org.springframework.boot.test.context.TestConfiguration
+    static class Observacion {
+        @org.springframework.context.annotation.Bean
+        SesionesPrueba sesionesPrueba() {
+            return new SesionesPrueba();
+        }
+    }
+
+    static class SesionesPrueba implements jakarta.servlet.http.HttpSessionListener {
+        volatile jakarta.servlet.http.HttpSession ultima;
+
+        @Override
+        public void sessionCreated(jakarta.servlet.http.HttpSessionEvent evento) {
+            ultima = evento.getSession();
+        }
+    }
+
+    @Autowired SesionesPrueba sesiones;
+    @Autowired ec.edu.ups.gestioneducativa.common.contract.AuditoriaContract auditoria;
+    @Autowired org.springframework.transaction.support.TransactionTemplate transaccion;
+
+    @Test
+    void expiraPorInactividad() throws Exception {
+        var c = cliente();
+        assertThat(login(c, admin).statusCode()).isEqualTo(204);
+        assertThat(get(c, "/api/v1/auth/me").statusCode()).isEqualTo(200);
+        assertThat(sesiones.ultima.getMaxInactiveInterval()).isEqualTo(900);
+        // Acelerar solo la sesión de esta prueba en el contenedor real.
+        sesiones.ultima.setMaxInactiveInterval(1);
+        Thread.sleep(1500);
+        assertThat(get(c, "/api/v1/auth/me").statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void auditoriaExigeActorYTransaccion() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> auditoria.registrar("TEST", "usuario", "0"))
+                .isInstanceOf(org.springframework.transaction.IllegalTransactionStateException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.executeWithoutResult(
+                estado -> auditoria.registrar("TEST", "usuario", "0")))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void bcryptUsaSalesDiferentes() {
+        var hashes = jdbc.queryForList("select hash_contrasena from usuario where id_usuario in (?,?)",
+                String.class, usuarioAdmin, usuarioLector);
+        assertThat(hashes).hasSize(2).doesNotHaveDuplicates()
+                .allMatch(hash -> passwordEncoder.matches(password, hash));
     }
 }

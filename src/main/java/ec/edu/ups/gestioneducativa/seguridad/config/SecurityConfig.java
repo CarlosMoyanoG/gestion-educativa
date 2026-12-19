@@ -7,6 +7,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
@@ -22,8 +25,18 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 public class SecurityConfig {
 
     @Bean
+    SessionRegistry sesiones() {
+        return new SessionRegistryImpl();
+    }
+
+    @Bean
+    HttpSessionEventPublisher eventosSesion() {
+        return new HttpSessionEventPublisher();
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
+            HttpSecurity http, SessionRegistry sesiones,
             SeguridadService seguridad,
             PasswordEncoder passwordEncoder) throws Exception {
 
@@ -40,7 +53,10 @@ public class SecurityConfig {
             .requestCache(cache -> cache.disable())
 
             .sessionManagement(session -> session
-                    .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                    .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                    .maximumSessions(-1)
+                    .sessionRegistry(sesiones)
+                    .expiredSessionStrategy(event -> event.getResponse().setStatus(401)))
 
             .authorizeHttpRequests(auth -> auth
 

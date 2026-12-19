@@ -123,10 +123,7 @@ class ConfirmacionIntegrationTest {
     }
 
     int confirmar(String estudiante, Integer... grupos) throws Exception {
-        try (var cliente = HttpClient.newBuilder().cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build()) {
-            var login = conCsrf(cliente, "auth/login").header("Content-Type", "application/x-www-form-urlencoded")
-                    .POST(HttpRequest.BodyPublishers.ofString("identificador=" + codigo + "&contrasena=" + clave)).build();
-            assertThat(cliente.send(login, HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(204);
+        try (var cliente = clienteAutenticado(codigo)) {
             String json = """
                     {"idEstudiante":"%s","idPeriodo":%d,"grupos":%s}
                     """.formatted(estudiante, periodo, Arrays.toString(grupos));
@@ -151,6 +148,7 @@ class ConfirmacionIntegrationTest {
                 select count(*) from matricula m join matricula_rubro r using(id_matricula)
                 join auditoria a on a.id_registro=m.id_matricula::text and a.id_usuario=m.id_usuario
                 where m.id_usuario=? and a.operacion='CONFIRMAR' and a.entidad='matricula'
+                and m.fecha=(current_timestamp at time zone 'America/Guayaquil')::date
                 and r.id_rubro=? and r.importe_aplicado=12.35 and m.numero='MAT-'||m.id_matricula
                 """, usuario, rubro)).isEqualTo(cantidad);
     }
@@ -214,5 +212,53 @@ class ConfirmacionIntegrationTest {
         db.update("update usuario set id_estudiante=? where id_usuario=?", uno, usuario);
         assertThat(confirmar(dos, primero)).isEqualTo(403);
         comprobar(0, 0, 2, 1);
+    }
+
+    @Test
+    void vinculoDobleRestringeAccesoInclusoConPermisosAdministrativos() throws Exception {
+        db.update("insert into permiso_perfil values (?, 'seguridad', true, true, true, true)", perfil);
+        db.update("""
+                insert into docente(id_docente,nombres,apellidos,correo,estado,area_academica)
+                values (?,'Docente','Prueba',?,'ACTIVO','Arte')
+                """, uno, uno + "@example.invalid");
+        when(personas.buscarDocente(uno)).thenReturn(Optional.of(new DocenteRef(uno, "Prueba", true)));
+        String nuevo = "dual" + codigo;
+        try (var admin = clienteAutenticado(codigo)) {
+            String json = """
+                    {"identificador":"%s","nombre":"Dual","correo":"%s@example.invalid",
+                     "idPerfil":%d,"contrasena":"%s","idEstudiante":"%s","idDocente":"%s"}
+                    """.formatted(nuevo, nuevo, perfil, clave, uno, uno);
+            var alta = conCsrf(admin, "usuarios").header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(json)).build();
+            assertThat(admin.send(alta, HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(201);
+            try (var c = clienteAutenticado(nuevo)) {
+                var me = c.send(HttpRequest.newBuilder(uri("auth/me")).build(), HttpResponse.BodyHandlers.ofString());
+                assertThat((String) JsonPath.read(me.body(), "$.idEstudiante")).isEqualTo(uno);
+                assertThat((String) JsonPath.read(me.body(), "$.idDocente")).isEqualTo(uno);
+                assertThat(c.send(HttpRequest.newBuilder(uri("usuarios")).build(),
+                        HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(403);
+                for (String id : List.of(uno, dos)) {
+                    String datos = """
+                            {"idEstudiante":"%s","idPeriodo":%d,"grupos":[%d]}
+                            """.formatted(id, periodo, primero);
+                    var validar = conCsrf(c, "matriculas/validaciones").header("Content-Type","application/json")
+                            .POST(HttpRequest.BodyPublishers.ofString(datos)).build();
+                    assertThat(c.send(validar, HttpResponse.BodyHandlers.discarding()).statusCode())
+                            .isEqualTo(id.equals(uno) ? 200 : 403);
+                }
+                assertThat(disponibles(primero)).isEqualTo(2);
+            }
+        } finally {
+            db.update("delete from usuario where identificador=? and id_perfil=?", nuevo, perfil);
+            db.update("delete from docente where id_docente=?", uno);
+        }
+    }
+
+    HttpClient clienteAutenticado(String nombre) throws Exception {
+        var cliente = HttpClient.newBuilder().cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build();
+        var login = conCsrf(cliente, "auth/login").header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString("identificador=" + nombre + "&contrasena=" + clave)).build();
+        assertThat(cliente.send(login, HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(204);
+        return cliente;
     }
 }

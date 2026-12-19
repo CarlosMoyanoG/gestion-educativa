@@ -21,6 +21,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import ec.edu.ups.gestioneducativa.common.contract.PersonasConsultaContract;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import java.util.Optional;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
@@ -29,17 +35,23 @@ import java.util.Locale;
 @Validated
 public class UsuarioService {
 
+    private final Optional<PersonasConsultaContract> personas;
+    private final SessionRegistry sesiones;
     private final UsuarioRepository usuarioRepository;
     private final PerfilRepository perfilRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuditoriaContract auditoriaContract;
 
     public UsuarioService(
+        Optional<PersonasConsultaContract> personas,
+        SessionRegistry sesiones,
         UsuarioRepository usuarioRepository,
         PerfilRepository perfilRepository,
         PasswordEncoder passwordEncoder,
         AuditoriaContract auditoriaContract) {
 
+        this.personas = personas;
+        this.sesiones = sesiones;
         this.usuarioRepository = usuarioRepository;
         this.perfilRepository = perfilRepository;
         this.passwordEncoder = passwordEncoder;
@@ -75,6 +87,17 @@ public class UsuarioService {
 
         Usuario usuario = new Usuario();
 
+        if (request.idEstudiante() != null || request.idDocente() != null) {
+            var catalogo = personas.orElseThrow(CatalogoNoDisponible::new);
+            if (request.idEstudiante() != null && catalogo.buscarEstudiante(request.idEstudiante()).isEmpty()) {
+                throw new ResourceNotFoundException("Estudiante inexistente");
+            }
+            if (request.idDocente() != null && catalogo.buscarDocente(request.idDocente()).isEmpty()) {
+                throw new ResourceNotFoundException("Docente inexistente");
+            }
+            usuario.setIdEstudiante(request.idEstudiante());
+            usuario.setIdDocente(request.idDocente());
+        }
         usuario.setIdentificador(identificador);
         usuario.setNombre(request.nombre().strip());
         usuario.setCorreo(correo);
@@ -126,10 +149,24 @@ public class UsuarioService {
             );
 
             usuario.setActivo(activo);
+            if (!activo) {
+                String nombre = usuario.getIdentificador();
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        sesiones.getAllPrincipals().stream()
+                                .filter(p -> p instanceof UserDetails u && nombre.equals(u.getUsername()))
+                                .flatMap(p -> sesiones.getAllSessions(p, false).stream())
+                                .forEach(s -> s.expireNow());
+                    }
+                });
+            }
         }
 
         return convertir(usuarioRepository.save(usuario));
     }
+
+    public static class CatalogoNoDisponible extends RuntimeException {}
 
     private Usuario buscarUsuario(Integer id) {
 

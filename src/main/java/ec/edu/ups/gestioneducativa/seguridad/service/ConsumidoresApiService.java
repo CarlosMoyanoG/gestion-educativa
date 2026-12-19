@@ -37,7 +37,7 @@ public class ConsumidoresApiService implements ConsumidoresApiContract {
         }
         boolean activo = Boolean.TRUE.equals(consumidor.getActivo());
         boolean autorizado = activo && Boolean.TRUE.equals(consumidor.getPermiteConsultaAcademica())
-                && CONSULTA.equals(permiso);
+                && (CONSULTA.equals(permiso) || "permite_consulta_academica".equals(permiso));
         return new ConsumidorApiContexto(consumidor.getIdConsumidor(), id, activo, autorizado,
                 !activo ? INACTIVO : autorizado ? AUTENTICADO_AUTORIZADO : SIN_PERMISO);
     }

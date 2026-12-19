@@ -37,6 +37,7 @@ public class ConfirmacionService {
         this.seguridad = seguridad;
     }
 
+    @Schema(name = "ConfirmacionMatricula")
     public record Resultado(@Schema(example = "42") int idMatricula,
                             @Schema(example = "MAT-42") String numero,
                             @Schema(example = "2026-12-18") LocalDate fecha) {}

@@ -25,7 +25,7 @@ public class AutenticacionController {
 
     @GetMapping("/csrf")
     @Operation(summary = "Obtener el token CSRF")
-    public Map<String, String> csrf(CsrfToken token) {
+    public Map<String, String> csrf(@io.swagger.v3.oas.annotations.Parameter(hidden = true) CsrfToken token) {
 
         return Map.of(
                 "headerName", token.getHeaderName(),

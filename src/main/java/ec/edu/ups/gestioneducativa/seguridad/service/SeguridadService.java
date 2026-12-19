@@ -53,7 +53,7 @@ public class SeguridadService
                 .password(usuario.getHashContrasena())
                 .disabled(!Boolean.TRUE.equals(usuario.getActivo()))
                 .authorities(
-                        obtenerPermisos(usuario.getIdPerfil())
+                        obtenerPermisos(usuario)
                                 .toArray(String[]::new)
                 )
                 .build();
@@ -85,7 +85,7 @@ public class SeguridadService
                                 usuario.getIdEstudiante(),
                                 usuario.getIdDocente(),
                                 perfil.getNombre(),
-                                obtenerPermisos(usuario.getIdPerfil())
+                                obtenerPermisos(usuario)
                         )));
     }
 
@@ -97,11 +97,13 @@ public class SeguridadService
                 .orElse(false);
     }
 
-    private Set<String> obtenerPermisos(Integer idPerfil) {
+    private Set<String> obtenerPermisos(Usuario usuario) {
 
         Set<String> permisos = new HashSet<>();
 
-        permisoRepository.findByIdPerfil(idPerfil)
+        permisoRepository.findByIdPerfil(usuario.getIdPerfil())
+                .stream()
+                .filter(p -> usuario.getIdEstudiante() == null || !"seguridad".equals(p.getModulo()))
                 .forEach(permiso -> {
 
                     String modulo = permiso.getModulo();
