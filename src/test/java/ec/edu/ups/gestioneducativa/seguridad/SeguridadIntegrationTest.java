@@ -252,13 +252,16 @@ class SeguridadIntegrationTest {
                 INSERT INTO consumidor_api (identificador,nombre,activo,permite_consulta_academica,hash_credencial)
                 VALUES (?, 'Prueba', true, true, ?)
                 """, admin, passwordEncoder.encode(password));
+        String permisoAlternativo = "permite_consulta_academica";
+        String permisoDesconocido = "otro";
+        String claveIncorrecta = UUID.randomUUID().toString();
         String permiso = "consulta_academica";
-        assertThat(consumidores.autenticarYAutorizar(admin, password, "permite_consulta_academica")
+        assertThat(consumidores.autenticarYAutorizar(admin, password, permisoAlternativo)
                 .resultado().name()).isEqualTo("AUTENTICADO_AUTORIZADO");
         assertThat(consumidores.autenticarYAutorizar(admin, password, permiso).resultado().name())
                 .isEqualTo("AUTENTICADO_AUTORIZADO");
-        assertThat(consumidores.autenticarYAutorizar(admin, "incorrecta", permiso).idConsumidor()).isNull();
-        assertThat(consumidores.autenticarYAutorizar(admin, password, "otro").resultado().name())
+        assertThat(consumidores.autenticarYAutorizar(admin, claveIncorrecta, permiso).idConsumidor()).isNull();
+        assertThat(consumidores.autenticarYAutorizar(admin, password, permisoDesconocido).resultado().name())
                 .isEqualTo("SIN_PERMISO");
         jdbc.update("UPDATE consumidor_api SET activo=false WHERE identificador=?", admin);
         assertThat(consumidores.autenticarYAutorizar(admin, password, permiso).resultado().name())
