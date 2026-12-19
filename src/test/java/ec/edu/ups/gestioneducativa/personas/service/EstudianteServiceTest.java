@@ -1,0 +1,116 @@
+
+package ec.edu.ups.gestioneducativa.personas.service;
+
+import ec.edu.ups.gestioneducativa.common.exception.BusinessRuleException;
+import ec.edu.ups.gestioneducativa.common.exception.ConflictException;
+import ec.edu.ups.gestioneducativa.personas.model.Estudiante;
+import ec.edu.ups.gestioneducativa.personas.repository.EstudianteRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+class EstudianteServiceTest {
+
+    private EstudianteRepository repository;
+    private EstudianteService service;
+
+    @BeforeEach
+    void setUp() {
+        repository = mock(EstudianteRepository.class);
+        service = new EstudianteService(repository);
+    }
+
+    private Estudiante crearEstudiante() {
+        Estudiante estudiante = new Estudiante();
+        estudiante.setIdEstudiante("EST-001");
+        estudiante.setNombres("Juan");
+        estudiante.setApellidos("Perez");
+        estudiante.setFechaNacimiento(LocalDate.of(2005, 5, 10));
+        estudiante.setCorreo("juan@email.com");
+        estudiante.setCedula("0101234567");
+        return estudiante;
+    }
+
+    @Test
+    void registraEstudianteCorrectamente() {
+        Estudiante estudiante = crearEstudiante();
+
+        when(repository.save(any(Estudiante.class)))
+                .thenReturn(estudiante);
+
+        Estudiante resultado = service.registrarEstudiante(estudiante);
+
+        assertThat(resultado.getIdEstudiante()).isEqualTo("EST-001");
+        assertThat(resultado.getNombres()).isEqualTo("Juan");
+
+        verify(repository).save(estudiante);
+    }
+
+    @Test
+    void rechazaIdentificadorVacio() {
+        Estudiante estudiante = crearEstudiante();
+        estudiante.setIdEstudiante(" ");
+
+        assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaEstudianteSinContacto() {
+        Estudiante estudiante = crearEstudiante();
+        estudiante.setCorreo(" ");
+        estudiante.setTelefono(null);
+
+        assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaEstudianteSinDocumento() {
+        Estudiante estudiante = crearEstudiante();
+        estudiante.setCedula(null);
+
+        assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaIdentificadorDuplicado() {
+        Estudiante estudiante = crearEstudiante();
+
+        when(repository.existsById("EST-001")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
+                .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void rechazaCedulaDuplicada() {
+        Estudiante estudiante = crearEstudiante();
+
+        when(repository.existsByCedula("0101234567")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
+                .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void rechazaDocumentoAlternativoDuplicado() {
+        Estudiante estudiante = crearEstudiante();
+        estudiante.setCedula(null);
+        estudiante.setTipoDocumento("PASAPORTE");
+        estudiante.setNumeroDocumento("AB123456");
+
+        when(repository.existsByTipoDocumentoAndNumeroDocumento(
+                "PASAPORTE", "AB123456")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
+                .isInstanceOf(ConflictException.class);
+    }
+}
