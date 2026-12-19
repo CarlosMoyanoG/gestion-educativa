@@ -25,3 +25,5 @@ El controlador delega en el servicio y los repositorios concentran la persistenc
 ## Otros usos
 
 Codex también apoyó la implementación inicial de tesorería, certificación, reportes y sus pruebas. El código integrado se encuentra en los paquetes correspondientes. La revisión y las pruebas descritas aquí fueron realizadas con apoyo de Codex.
+
+En la revisión final se consultó Swagger y se completó la documentación de las respuestas exitosas. Se amplió la prueba de OpenAPI para comprobar los códigos de respuesta de las operaciones revisadas.

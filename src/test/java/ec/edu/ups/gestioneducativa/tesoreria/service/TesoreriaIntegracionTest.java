@@ -8,6 +8,7 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -16,7 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import static org.assertj.core.api.Assertions.*;
 
-@SpringBootTest
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @Import(TesoreriaIntegracionTest.AuditoriaPrueba.class)
 @Transactional
@@ -31,6 +32,19 @@ class TesoreriaIntegracionTest {
     @Autowired EmisionComprobanteService emision;
     @Autowired ReporteService reportes;
     @Autowired JdbcTemplate jdbc;
+    @LocalServerPort int puerto;
+
+    @Test void openApiIncluyeRutasDeMateo() throws Exception {
+        var cliente=java.net.http.HttpClient.newHttpClient();
+        var solicitud=java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:"+puerto+"/v3/api-docs")).GET().build();
+        var respuesta=cliente.send(solicitud,java.net.http.HttpResponse.BodyHandlers.ofString());
+        assertThat(respuesta.statusCode()).isEqualTo(200);
+        assertThat(respuesta.body()).contains("/api/v1/rubros/{id}","/api/v1/certificados","/api/v1/reportes/libro-diario/pdf","/api/v1/reportes/record-academico","/api/v1/reportes/comprobantes");
+        var rutas=new com.fasterxml.jackson.databind.ObjectMapper().readTree(respuesta.body()).path("paths");
+        assertThat(rutas.path("/api/v1/reportes/comprobantes").path("get").path("responses").path("200").isMissingNode()).isFalse();
+        assertThat(rutas.path("/api/v1/rubros/{id}").path("get").path("responses").path("200").isMissingNode()).isFalse();
+        assertThat(rutas.path("/api/v1/certificados").path("post").path("responses").path("201").isMissingNode()).isFalse();
+    }
 
     @Test void rubroRespetaVigenciaYCuentaActiva() {
         String sufijo=UUID.randomUUID().toString().substring(0,8);
@@ -38,6 +52,7 @@ class TesoreriaIntegracionTest {
         var cuenta=cuentas.crear(new CuentaDto.Solicitud("C-"+sufijo,"Caja",true));
         var rubro=rubros.crear(new RubroDto.Solicitud(periodo,cuenta.idCuenta(),"MAT","Matrícula",new BigDecimal("25.00"),
             LocalDate.of(2026,2,1),LocalDate.of(2026,3,1)));
+        assertThat(rubros.obtener(rubro.idRubro())).isEqualTo(rubro);
         assertThat(rubros.buscarRubrosAplicables(periodo,LocalDate.of(2026,2,1))).extracting(RubroRef::idRubro).containsExactly(rubro.idRubro());
         assertThat(rubros.buscarRubrosAplicables(periodo,LocalDate.of(2026,3,2))).isEmpty();
         cuentas.actualizar(cuenta.idCuenta(),new CuentaDto.Solicitud(cuenta.codigo(),"Caja",false));

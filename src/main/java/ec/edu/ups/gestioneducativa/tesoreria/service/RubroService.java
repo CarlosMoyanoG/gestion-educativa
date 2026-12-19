@@ -18,7 +18,13 @@ public class RubroService implements RubrosConsultaContract {
     public RubroService(RubroRepository rubros,CuentaContableRepository cuentas,AuditoriaTesoreria auditoria,EntityManager em) {
         this.rubros=rubros; this.cuentas=cuentas; this.auditoria=auditoria; this.em=em;
     }
-    public List<RubroDto.Respuesta> listar(Integer periodo) { return rubros.findByIdPeriodoOrderByCodigo(periodo).stream().map(RubroDto.Respuesta::de).toList(); }
+    public List<RubroDto.Respuesta> listar(Integer periodo) {
+        if(em.find(PeriodoLectivo.class,periodo)==null) throw new ResourceNotFoundException("Período inexistente");
+        return rubros.findByIdPeriodoOrderByCodigo(periodo).stream().map(RubroDto.Respuesta::de).toList();
+    }
+    public RubroDto.Respuesta obtener(Integer id) {
+        return rubros.findById(id).map(RubroDto.Respuesta::de).orElseThrow(()->new ResourceNotFoundException("Rubro inexistente"));
+    }
     @Transactional public RubroDto.Respuesta crear(RubroDto.Solicitud s) {
         if(s.vigenciaFin().isBefore(s.vigenciaInicio())) throw new BusinessRuleException("La vigencia final precede a la inicial");
         PeriodoLectivo p=em.find(PeriodoLectivo.class,s.idPeriodo());

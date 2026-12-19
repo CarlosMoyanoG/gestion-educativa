@@ -11,6 +11,7 @@ La contribución de Mateo Orellana cubre RF-03, RF-17, RF-21, RF-25, RF-31, RF-3
 | POST /cuentas-contables | Crear una cuenta con código único |
 | PUT /cuentas-contables/{id} | Actualizar nombre y estado conservando el código |
 | GET /rubros?idPeriodo=1 | Listar rubros del período |
+| GET /rubros/{id} | Consultar un rubro |
 | POST /rubros | Crear un rubro con cuenta activa y vigencia dentro del período |
 
 Ejemplo de cuenta
@@ -51,4 +52,12 @@ La auditoría de escrituras requiere `AuditoriaContract` de Pedro. Certificados 
 
 Para comprobar la integración se usa PostgreSQL de pruebas según el README y `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify`. Las pruebas de integración usan una implementación de auditoría exclusiva de pruebas y revierten sus datos.
 
-El 19 de diciembre de 2026, `clean verify` terminó correctamente con PostgreSQL 16.16 y Java 25.0.4, compilando para Java 21. Se ejecutaron 32 pruebas sin fallos ni omisiones. SpringDoc emitió advertencias de conversión de esquemas durante la consulta de OpenAPI, aunque la prueba HTTP respondió 200. Queda pendiente comprobar la integración con los contratos reales de los compañeros.
+El 19 de diciembre de 2026, `clean verify` terminó correctamente con PostgreSQL 16.16 y Java 25.0.4, compilando para Java 21. Se ejecutaron 35 pruebas sin fallos ni omisiones. SpringDoc emitió advertencias de conversión de esquemas durante la consulta de OpenAPI, aunque la prueba HTTP respondió 200. Queda pendiente comprobar la integración con los contratos reales de los compañeros.
+
+## Evidencia de ejecución
+
+Las capturas corresponden a Swagger con una base PostgreSQL local aislada y datos sintéticos del script `scripts/demo/cargar-datos-demo.sql`.
+
+![Operaciones de tesorería en Swagger](../evidencias/mateo/swagger-cuentas.jpg)
+
+![Consulta del resumen de comprobantes con datos de prueba](../evidencias/mateo/resumen-comprobantes.jpg)
