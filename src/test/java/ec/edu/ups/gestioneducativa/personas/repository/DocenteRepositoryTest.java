@@ -88,4 +88,15 @@ class DocenteRepositoryTest {
                 .extracting(Docente::getIdDocente)
                 .isEqualTo("TEST-DOC-07");
     }
+
+    @Test
+    void buscaDocentesPorApellidosIgnorandoMayusculas() {
+    repository.saveAndFlush(crearDocente(
+            "TEST-DOC-08", null, "ACTIVO"));
+
+    assertThat(repository.findByApellidosContainingIgnoreCase("moya"))
+            .hasSize(1)
+            .extracting(Docente::getIdDocente)
+            .containsExactly("TEST-DOC-08");
+    }
 }

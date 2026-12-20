@@ -8,16 +8,106 @@ import ec.edu.ups.gestioneducativa.personas.model.Docente;
 import ec.edu.ups.gestioneducativa.personas.repository.DocenteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ec.edu.ups.gestioneducativa.common.exception.ResourceNotFoundException;
+import ec.edu.ups.gestioneducativa.configuracion.repository.PeriodoLectivoRepository;
+import ec.edu.ups.gestioneducativa.personas.dto.FichaDocenteResponse;
+import ec.edu.ups.gestioneducativa.personas.dto.GrupoDocenteResponse;
+import java.util.List;
+
+import ec.edu.ups.gestioneducativa.personas.repository.AsignacionDocenteRepository;
 
 @Service
 @Transactional(readOnly = true)
 public class DocenteService {
 
     private final DocenteRepository repository;
+    private final AsignacionDocenteRepository asignacionRepository;
+    private final PeriodoLectivoRepository periodoRepository;
 
-    public DocenteService(DocenteRepository repository) {
+    public DocenteService(
+            DocenteRepository repository,
+            AsignacionDocenteRepository asignacionRepository,
+            PeriodoLectivoRepository periodoRepository) {
+
         this.repository = repository;
+        this.asignacionRepository = asignacionRepository;
+        this.periodoRepository = periodoRepository;
     }
+    
+    // Buscar un docente por su identificador.
+    public FichaDocenteResponse buscarPorIdentificador(String idDocente) {
+
+        if (idDocente == null || idDocente.isBlank()) {
+            throw new BusinessRuleException(
+                    "El identificador del docente es obligatorio");
+        }
+
+        Docente docente = repository.findById(idDocente.trim())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No se encontró el docente solicitado"));
+
+        return construirFicha(docente);
+    }
+
+    // Buscar docentes por apellidos.
+    public List<FichaDocenteResponse> buscarPorApellidos(String apellidos) {
+
+        if (apellidos == null || apellidos.isBlank()) {
+            throw new BusinessRuleException(
+                    "Los apellidos del docente son obligatorios");
+        }
+
+        return repository.findByApellidosContainingIgnoreCase(
+                        apellidos.trim())
+                .stream()
+                .map(this::construirFicha)
+                .toList();
+    }
+
+    // Consultar los grupos de un docente por período lectivo.
+    public List<GrupoDocenteResponse> consultarGruposPorPeriodo(
+            String idDocente,
+            Integer idPeriodo) {
+
+        if (idDocente == null || idDocente.isBlank()) {
+            throw new BusinessRuleException(
+                    "El identificador del docente es obligatorio");
+        }
+
+        if (idPeriodo == null) {
+            throw new BusinessRuleException(
+                    "El período lectivo es obligatorio");
+        }
+
+        if (!repository.existsById(idDocente.trim())) {
+            throw new ResourceNotFoundException(
+                    "No se encontró el docente solicitado");
+        }
+
+        if (!periodoRepository.existsById(idPeriodo)) {
+            throw new ResourceNotFoundException(
+                    "No se encontró el período lectivo solicitado");
+        }
+
+        return asignacionRepository.consultarGruposPorDocenteYPeriodo(
+                idDocente.trim(),
+                idPeriodo);
+    }
+
+    // Construir la ficha de respuesta del docente.
+    private FichaDocenteResponse construirFicha(Docente docente) {
+
+        return new FichaDocenteResponse(
+                docente.getIdDocente(),
+                docente.getNombres(),
+                docente.getApellidos(),
+                docente.getCorreo(),
+                docente.getEstado(),
+                docente.getAreaAcademica(),
+                docente.getCedula()
+        );
+    }
+
 
     @Transactional
     public Docente registrarDocente(CrearDocenteRequest request) {
