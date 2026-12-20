@@ -20,6 +20,7 @@ import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignacionDocenteReq
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.AsignacionDocente;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearSesionRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Sesion;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.OfertaPeriodoResponse;
 
 import java.time.LocalDate;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaConsultaResponse;
@@ -432,6 +433,37 @@ class OfertaAcademicaControllerTest {
 
         verify(service, never()).registrarSesion(
                 any(CrearSesionRequest.class));
+    }
+
+    @Test
+    void consultarOfertaPeriodo_deberiaRetornar200CuandoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "leer")).thenReturn(true);
+
+        OfertaPeriodoResponse oferta = new OfertaPeriodoResponse(
+                3,
+                "2026-A",
+                LocalDate.of(2026, 1, 1),
+                LocalDate.of(2026, 7, 31),
+                List.of()
+        );
+
+        when(service.consultarOfertaPeriodo(3)).thenReturn(oferta);
+
+        mockMvc.perform(get("/api/v1/oferta-academica/periodos/3/oferta"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idPeriodo").value(3))
+                .andExpect(jsonPath("$.codigoPeriodo").value("2026-A"))
+                .andExpect(jsonPath("$.grupos").isArray());
+    }
+
+    @Test
+    void consultarOfertaPeriodo_deberiaRetornar403CuandoNoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "leer")).thenReturn(false);
+
+        mockMvc.perform(get("/api/v1/oferta-academica/periodos/3/oferta"))
+                .andExpect(status().isForbidden());
+
+        verify(service, never()).consultarOfertaPeriodo(3);
     }
 }
 

@@ -37,6 +37,11 @@ import java.time.LocalTime;
 import ec.edu.ups.gestioneducativa.ofertaacademica.repository.EspacioRepository;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearSesionRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Espacio;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.DocenteOfertaResponse;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.GrupoOfertaResponse;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.HorarioOfertaResponse;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.OfertaPeriodoResponse;
+
 
 import java.time.LocalDate;
 
@@ -953,5 +958,145 @@ class OfertaAcademicaServiceTest {
         verify(sesionRepository, never()).save(any(Sesion.class));
     }
 
-}
+    @Test
+    void consultarOfertaPeriodo_deberiaRetornarOfertaCompleta() {
+        PeriodoLectivo periodo = new PeriodoLectivo();
+        periodo.setIdPeriodo(3);
+        periodo.setCodigo("2026-A");
+        periodo.setFechaInicio(LocalDate.of(2026, 1, 1));
+        periodo.setFechaFin(LocalDate.of(2026, 7, 31));
 
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setIdAsignatura(2);
+        grupo.setIdPeriodo(3);
+        grupo.setCodigo("A");
+        grupo.setModalidad("PRESENCIAL");
+        grupo.setCupo(30);
+        grupo.setCuposDisponibles(25);
+
+        Asignatura asignatura = new Asignatura();
+        asignatura.setIdAsignatura(2);
+        asignatura.setCodigo("MAT-101");
+        asignatura.setNombre("Matemáticas");
+
+        AsignacionDocente asignacion = new AsignacionDocente();
+        asignacion.setIdGrupo(1);
+        asignacion.setIdDocente("DOC-1");
+        asignacion.setRol("TITULAR");
+        asignacion.setVigenciaInicio(LocalDate.of(2026, 2, 1));
+        asignacion.setVigenciaFin(LocalDate.of(2026, 6, 30));
+
+        Docente docente = new Docente();
+        docente.setIdDocente("DOC-1");
+        docente.setNombres("Ana");
+        docente.setApellidos("Pérez");
+
+        Sesion sesion = new Sesion();
+        sesion.setIdSesion(10);
+        sesion.setIdGrupo(1);
+        sesion.setIdEspacio(5);
+        sesion.setDiaSemana((short) 1);
+        sesion.setFechaInicio(LocalDate.of(2026, 2, 1));
+        sesion.setFechaFin(LocalDate.of(2026, 6, 30));
+        sesion.setHoraInicio(LocalTime.of(8, 0));
+        sesion.setHoraFin(LocalTime.of(10, 0));
+        sesion.setPresencial(true);
+
+        Espacio espacio = new Espacio();
+        espacio.setIdEspacio(5);
+        espacio.setCodigo("AULA-5");
+
+        when(periodoRepository.findById(3)).thenReturn(Optional.of(periodo));
+        when(grupoRepository.findByIdPeriodo(3)).thenReturn(List.of(grupo));
+        when(asignaturaRepository.findById(2)).thenReturn(Optional.of(asignatura));
+        when(asignacionDocenteRepository.findByIdGrupo(1)).thenReturn(List.of(asignacion));
+        when(docenteRepository.findById("DOC-1")).thenReturn(Optional.of(docente));
+        when(sesionRepository.findByIdGrupo(1)).thenReturn(List.of(sesion));
+        when(espacioRepository.findById(5)).thenReturn(Optional.of(espacio));
+
+        OfertaPeriodoResponse resultado = service.consultarOfertaPeriodo(3);
+
+        assertEquals(3, resultado.idPeriodo());
+        assertEquals("2026-A", resultado.codigoPeriodo());
+        assertEquals(1, resultado.grupos().size());
+
+        GrupoOfertaResponse grupoResultado = resultado.grupos().get(0);
+        assertEquals("MAT-101", grupoResultado.codigoAsignatura());
+        assertEquals("PRESENCIAL", grupoResultado.modalidad());
+        assertEquals(30, grupoResultado.cupo());
+        assertEquals(25, grupoResultado.cuposDisponibles());
+
+        assertEquals(1, grupoResultado.docentes().size());
+        DocenteOfertaResponse docenteResultado = grupoResultado.docentes().get(0);
+        assertEquals("DOC-1", docenteResultado.idDocente());
+        assertEquals("Ana", docenteResultado.nombres());
+        assertEquals("TITULAR", docenteResultado.rol());
+
+        assertEquals(1, grupoResultado.horarios().size());
+        HorarioOfertaResponse horarioResultado = grupoResultado.horarios().get(0);
+        assertEquals((short) 1, horarioResultado.diaSemana());
+        assertEquals("AULA-5", horarioResultado.codigoEspacio());
+    }
+
+    @Test
+    void consultarOfertaPeriodo_deberiaRechazarPeriodoInexistente() {
+        when(periodoRepository.findById(99)).thenReturn(Optional.empty());
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.consultarOfertaPeriodo(99)
+        );
+
+        verify(grupoRepository, never()).findByIdPeriodo(99);
+    }
+
+    @Test
+    void buscarGrupoYBuscarGrupos_deberianDevolverInformacionDelContrato() {
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setIdAsignatura(2);
+        grupo.setIdPeriodo(3);
+        grupo.setCodigo("A");
+
+        Asignatura asignatura = new Asignatura();
+        asignatura.setIdAsignatura(2);
+        asignatura.setCodigo("MAT-101");
+        asignatura.setNombre("Matemáticas");
+
+        PeriodoLectivo periodo = new PeriodoLectivo();
+        periodo.setIdPeriodo(3);
+        periodo.setCodigo("2026-A");
+
+        Sesion sesion = new Sesion();
+        sesion.setIdSesion(10);
+        sesion.setIdGrupo(1);
+        sesion.setDiaSemana((short) 1);
+        sesion.setFechaInicio(LocalDate.of(2026, 2, 1));
+        sesion.setFechaFin(LocalDate.of(2026, 6, 30));
+        sesion.setHoraInicio(LocalTime.of(8, 0));
+        sesion.setHoraFin(LocalTime.of(10, 0));
+        sesion.setPresencial(true);
+
+        when(grupoRepository.findById(1)).thenReturn(Optional.of(grupo));
+        when(grupoRepository.findByIdPeriodo(3)).thenReturn(List.of(grupo));
+        when(asignaturaRepository.findById(2)).thenReturn(Optional.of(asignatura));
+        when(periodoRepository.findById(3)).thenReturn(Optional.of(periodo));
+        when(sesionRepository.findByIdGrupo(1)).thenReturn(List.of(sesion));
+
+        var grupoEncontrado = service.buscarGrupo(1);
+        var gruposPeriodo = service.buscarGrupos(3);
+
+        assertTrue(grupoEncontrado.isPresent());
+        assertEquals("MAT-101", grupoEncontrado.get().codigoAsignatura());
+        assertEquals("2026-A", grupoEncontrado.get().codigoPeriodo());
+        assertEquals(1, grupoEncontrado.get().sesiones().size());
+        assertEquals(
+                java.time.DayOfWeek.MONDAY,
+                grupoEncontrado.get().sesiones().get(0).dia()
+        );
+
+        assertEquals(1, gruposPeriodo.size());
+        assertEquals(1, gruposPeriodo.get(0).idGrupo());
+    }
+}

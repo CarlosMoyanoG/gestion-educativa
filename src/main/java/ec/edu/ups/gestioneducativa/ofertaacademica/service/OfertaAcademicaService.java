@@ -31,11 +31,20 @@ import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignacionDocenteReq
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearSesionRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Espacio;
 import ec.edu.ups.gestioneducativa.ofertaacademica.repository.EspacioRepository;
+import ec.edu.ups.gestioneducativa.common.contract.OfertaAcademicaConsultaContract;
+import ec.edu.ups.gestioneducativa.common.contract.GrupoRef;
+import ec.edu.ups.gestioneducativa.common.contract.SesionRef;
+import java.time.DayOfWeek;
+import java.util.Optional;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.DocenteOfertaResponse;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.GrupoOfertaResponse;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.HorarioOfertaResponse;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.OfertaPeriodoResponse;
 
 
 @Service
 @Transactional(readOnly = true)
-public class OfertaAcademicaService {
+public class OfertaAcademicaService implements OfertaAcademicaConsultaContract {
 
     private final PlanEstudioRepository planRepository;
     private final NivelRepository nivelRepository;
@@ -524,4 +533,145 @@ public class OfertaAcademicaService {
                         plan.getVigenciaFin()))
                 .toList();
     }
+
+    public OfertaPeriodoResponse consultarOfertaPeriodo(Integer idPeriodo) {
+        var periodo = periodoRepository.findById(idPeriodo)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No existe el período lectivo indicado"));
+
+        List<GrupoOfertaResponse> grupos = grupoRepository
+                .findByIdPeriodo(idPeriodo)
+                .stream()
+                .map(grupo -> {
+                    Asignatura asignatura = asignaturaRepository
+                            .findById(grupo.getIdAsignatura())
+                            .orElseThrow(() -> new ResourceNotFoundException(
+                                    "No existe la asignatura del grupo"));
+
+                    List<DocenteOfertaResponse> docentes =
+                            asignacionDocenteRepository
+                                    .findByIdGrupo(grupo.getIdGrupo())
+                                    .stream()
+                                    .filter(asignacion ->
+                                            !asignacion.getVigenciaInicio()
+                                                    .isAfter(periodo.getFechaFin())
+                                            && !asignacion.getVigenciaFin()
+                                                    .isBefore(periodo.getFechaInicio()))
+                                    .map(asignacion -> {
+                                        Docente docente = docenteRepository
+                                                .findById(asignacion.getIdDocente())
+                                                .orElseThrow(() ->
+                                                        new ResourceNotFoundException(
+                                                                "No existe el docente asignado"));
+
+                                        return new DocenteOfertaResponse(
+                                                docente.getIdDocente(),
+                                                docente.getNombres(),
+                                                docente.getApellidos(),
+                                                asignacion.getRol(),
+                                                asignacion.getVigenciaInicio(),
+                                                asignacion.getVigenciaFin());
+                                    })
+                                    .toList();
+
+                    List<HorarioOfertaResponse> horarios =
+                            sesionRepository.findByIdGrupo(grupo.getIdGrupo())
+                                    .stream()
+                                    .map(sesion -> {
+                                        String codigoEspacio = null;
+
+                                        if (sesion.getIdEspacio() != null) {
+                                            codigoEspacio = espacioRepository
+                                                    .findById(sesion.getIdEspacio())
+                                                    .map(Espacio::getCodigo)
+                                                    .orElse(null);
+                                        }
+
+                                        return new HorarioOfertaResponse(
+                                                sesion.getIdSesion(),
+                                                sesion.getDiaSemana(),
+                                                sesion.getFechaInicio(),
+                                                sesion.getFechaFin(),
+                                                sesion.getHoraInicio(),
+                                                sesion.getHoraFin(),
+                                                sesion.getPresencial(),
+                                                sesion.getIdEspacio(),
+                                                codigoEspacio);
+                                    })
+                                    .toList();
+
+                    return new GrupoOfertaResponse(
+                            grupo.getIdGrupo(),
+                            grupo.getCodigo(),
+                            asignatura.getIdAsignatura(),
+                            asignatura.getCodigo(),
+                            asignatura.getNombre(),
+                            grupo.getModalidad(),
+                            grupo.getCupo(),
+                            grupo.getCuposDisponibles(),
+                            docentes,
+                            horarios);
+                })
+                .toList();
+
+        return new OfertaPeriodoResponse(
+                periodo.getIdPeriodo(),
+                periodo.getCodigo(),
+                periodo.getFechaInicio(),
+                periodo.getFechaFin(),
+                grupos);
+    }
+
+    @Override
+    public Optional<GrupoRef> buscarGrupo(Integer idGrupo) {
+        return grupoRepository.findById(idGrupo)
+                .map(this::convertirGrupoRef);
+    }
+
+    @Override
+    public List<GrupoRef> buscarGrupos(Integer idPeriodo) {
+        return grupoRepository.findByIdPeriodo(idPeriodo)
+                .stream()
+                .map(this::convertirGrupoRef)
+                .toList();
+    }
+
+    private GrupoRef convertirGrupoRef(Grupo grupo) {
+
+        Asignatura asignatura = asignaturaRepository.findById(
+                grupo.getIdAsignatura())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No existe la asignatura del grupo"));
+
+        var periodo = periodoRepository.findById(grupo.getIdPeriodo())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No existe el período lectivo del grupo"));
+
+        List<SesionRef> sesiones = sesionRepository
+                .findByIdGrupo(grupo.getIdGrupo())
+                .stream()
+                .map(sesion -> new SesionRef(
+                        sesion.getIdSesion(),
+                        sesion.getIdGrupo(),
+                        sesion.getIdEspacio(),
+                        DayOfWeek.of(sesion.getDiaSemana()),
+                        sesion.getFechaInicio(),
+                        sesion.getFechaFin(),
+                        sesion.getHoraInicio(),
+                        sesion.getHoraFin(),
+                        Boolean.TRUE.equals(sesion.getPresencial())))
+                .toList();
+
+        return new GrupoRef(
+                asignatura.getIdAsignatura(),
+                asignatura.getCodigo(),
+                asignatura.getNombre(),
+                grupo.getIdGrupo(),
+                grupo.getCodigo(),
+                grupo.getIdPeriodo(),
+                periodo.getCodigo(),
+                grupo.getCuposDisponibles(),
+                sesiones);
+    }
+
 }

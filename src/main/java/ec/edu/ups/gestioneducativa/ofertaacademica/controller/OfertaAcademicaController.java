@@ -25,6 +25,8 @@ import ec.edu.ups.gestioneducativa.ofertaacademica.model.AsignacionDocente;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearSesionRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.SesionResponse;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Sesion;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.OfertaPeriodoResponse;
+
 
 import java.util.List;
 
@@ -187,5 +189,19 @@ public class OfertaAcademicaController {
                 service.consultarAsignaturas(idPlan, idNivel);
 
         return ResponseEntity.ok(asignaturas);
+    }
+
+    @GetMapping("/periodos/{idPeriodo}/oferta")
+    public ResponseEntity<OfertaPeriodoResponse> consultarOfertaPeriodo(
+            @PathVariable Integer idPeriodo) {
+
+        if (!seguridad.autorizado("ofertaacademica", "leer")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        OfertaPeriodoResponse response =
+                service.consultarOfertaPeriodo(idPeriodo);
+
+        return ResponseEntity.ok(response);
     }
 }
