@@ -10,6 +10,12 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 
+import ec.edu.ups.gestioneducativa.common.exception.ResourceNotFoundException;
+import ec.edu.ups.gestioneducativa.personas.dto.FichaEstudianteResponse;
+
+import java.util.List;
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -112,5 +118,78 @@ class EstudianteServiceTest {
 
         assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
                 .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void buscaEstudiantesPorApellidos() {
+        Estudiante estudiante = crearEstudiante();
+
+        when(repository.findByApellidosContainingIgnoreCase("Perez"))
+                .thenReturn(List.of(estudiante));
+
+        when(repository.contarMatriculasEnPeriodoActivo("EST-001"))
+                .thenReturn(1L);
+
+        List<FichaEstudianteResponse> resultado =
+                service.buscarPorApellidos("Perez");
+
+        assertThat(resultado).hasSize(1);
+        assertThat(resultado.get(0).idEstudiante()).isEqualTo("EST-001");
+        assertThat(resultado.get(0).apellidos()).isEqualTo("Perez");
+        assertThat(resultado.get(0).estadoInscripcion())
+                .isEqualTo("INSCRITO");
+
+        verify(repository)
+                .findByApellidosContainingIgnoreCase("Perez");
+    }
+
+    @Test
+    void rechazaBusquedaSinApellidos() {
+        assertThatThrownBy(() -> service.buscarPorApellidos(" "))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void consultaFichaConMatriculaActiva() {
+        Estudiante estudiante = crearEstudiante();
+
+        when(repository.findById("EST-001"))
+                .thenReturn(Optional.of(estudiante));
+
+        when(repository.contarMatriculasEnPeriodoActivo("EST-001"))
+                .thenReturn(1L);
+
+        FichaEstudianteResponse resultado =
+                service.consultarFicha("EST-001");
+
+        assertThat(resultado.idEstudiante()).isEqualTo("EST-001");
+        assertThat(resultado.nombres()).isEqualTo("Juan");
+        assertThat(resultado.estadoInscripcion()).isEqualTo("INSCRITO");
+    }
+
+    @Test
+    void consultaFichaSinMatriculaActiva() {
+        Estudiante estudiante = crearEstudiante();
+
+        when(repository.findById("EST-001"))
+                .thenReturn(Optional.of(estudiante));
+
+        when(repository.contarMatriculasEnPeriodoActivo("EST-001"))
+                .thenReturn(0L);
+
+        FichaEstudianteResponse resultado =
+                service.consultarFicha("EST-001");
+
+        assertThat(resultado.estadoInscripcion())
+                .isEqualTo("SIN MATRÍCULA");
+    }
+
+    @Test
+    void rechazaConsultaDeEstudianteInexistente() {
+        when(repository.findById("EST-999"))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.consultarFicha("EST-999"))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 }

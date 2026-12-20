@@ -3,10 +3,14 @@ package ec.edu.ups.gestioneducativa.personas.service;
 
 import ec.edu.ups.gestioneducativa.common.exception.BusinessRuleException;
 import ec.edu.ups.gestioneducativa.common.exception.ConflictException;
+import ec.edu.ups.gestioneducativa.common.exception.ResourceNotFoundException;
+import ec.edu.ups.gestioneducativa.personas.dto.FichaEstudianteResponse;
 import ec.edu.ups.gestioneducativa.personas.model.Estudiante;
 import ec.edu.ups.gestioneducativa.personas.repository.EstudianteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -172,5 +176,65 @@ public class EstudianteService {
         }
 
         return repository.save(estudiante);
+    }
+
+    // Buscar estudiantes por coincidencia parcial de apellidos.
+    public List<FichaEstudianteResponse> buscarPorApellidos(
+            String apellidos) {
+
+        if (apellidos == null || apellidos.isBlank()) {
+            throw new BusinessRuleException(
+                    "Debe proporcionar los apellidos para realizar la búsqueda");
+        }
+
+        List<Estudiante> estudiantes =
+                repository.findByApellidosContainingIgnoreCase(
+                        apellidos.trim());
+
+        return estudiantes.stream()
+                .map(this::construirFicha)
+                .toList();
+    }
+
+    // Consultar la ficha completa de un estudiante.
+    public FichaEstudianteResponse consultarFicha(
+            String idEstudiante) {
+
+        if (idEstudiante == null || idEstudiante.isBlank()) {
+            throw new BusinessRuleException(
+                    "El identificador del estudiante es obligatorio");
+        }
+
+        Estudiante estudiante = repository.findById(idEstudiante)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No se encontró el estudiante solicitado"));
+
+        return construirFicha(estudiante);
+    }
+
+    // Construir la ficha y determinar su estado de inscripción.
+    private FichaEstudianteResponse construirFicha(
+            Estudiante estudiante) {
+
+        long matriculasActivas =
+                repository.contarMatriculasEnPeriodoActivo(
+                        estudiante.getIdEstudiante());
+
+        String estadoInscripcion = matriculasActivas > 0
+                ? "INSCRITO"
+                : "SIN MATRÍCULA";
+
+        return new FichaEstudianteResponse(
+                estudiante.getIdEstudiante(),
+                estudiante.getNombres(),
+                estudiante.getApellidos(),
+                estudiante.getFechaNacimiento(),
+                estudiante.getCorreo(),
+                estudiante.getTelefono(),
+                estudiante.getCedula(),
+                estudiante.getTipoDocumento(),
+                estudiante.getNumeroDocumento(),
+                estadoInscripcion
+        );
     }
 }

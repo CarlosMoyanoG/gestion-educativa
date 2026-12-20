@@ -8,6 +8,12 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.dao.DataIntegrityViolationException;
+import ec.edu.ups.gestioneducativa.configuracion.model.PeriodoLectivo;
+import ec.edu.ups.gestioneducativa.matricula.model.Matricula;
+import ec.edu.ups.gestioneducativa.seguridad.model.Perfil;
+import ec.edu.ups.gestioneducativa.seguridad.model.Usuario;
+
+import jakarta.persistence.EntityManager;
 
 import java.time.LocalDate;
 
@@ -21,6 +27,9 @@ class EstudianteRepositoryTest {
 
     @Autowired
     private EstudianteRepository repository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private Estudiante crearEstudiante(
             String id, String cedula, String tipo, String numero) {
@@ -36,6 +45,82 @@ class EstudianteRepositoryTest {
         estudiante.setNumeroDocumento(numero);
 
         return estudiante;
+    }
+
+    private void crearMatriculaActiva(String idEstudiante) {
+
+        Perfil perfil = new Perfil("PERFIL-TEST");
+
+        entityManager.persist(perfil);
+        entityManager.flush();
+
+        Usuario usuario = new Usuario();
+        usuario.setIdPerfil(perfil.getIdPerfil());
+        usuario.setIdentificador("usuario-test");
+        usuario.setNombre("Usuario de prueba");
+        usuario.setCorreo("usuario-test@email.com");
+        usuario.setHashContrasena("hash-test");
+        usuario.setActivo(true);
+
+        entityManager.persist(usuario);
+        entityManager.flush();
+
+        PeriodoLectivo periodo = new PeriodoLectivo();
+        periodo.setCodigo("PERIODO-TEST");
+        periodo.setFechaInicio(LocalDate.of(2026, 1, 1));
+        periodo.setFechaFin(LocalDate.of(2026, 12, 31));
+        periodo.setEstado("ACTIVO");
+
+        entityManager.persist(periodo);
+        entityManager.flush();
+
+        Matricula matricula = new Matricula();
+        matricula.setNumero("MATRICULA-TEST");
+        matricula.setIdEstudiante(idEstudiante);
+        matricula.setIdPeriodo(periodo.getIdPeriodo());
+        matricula.setIdUsuario(usuario.getIdUsuario());
+        matricula.setFecha(LocalDate.of(2026, 1, 15));
+
+        entityManager.persist(matricula);
+        entityManager.flush();
+    }
+
+    private void crearMatriculaInactiva(String idEstudiante) {
+
+        Perfil perfil = new Perfil("PERFIL-TEST-INACTIVO");
+
+        entityManager.persist(perfil);
+        entityManager.flush();
+
+        Usuario usuario = new Usuario();
+        usuario.setIdPerfil(perfil.getIdPerfil());
+        usuario.setIdentificador("usuario-test-inactivo");
+        usuario.setNombre("Usuario de prueba");
+        usuario.setCorreo("usuario-test-inactivo@email.com");
+        usuario.setHashContrasena("hash-test");
+        usuario.setActivo(true);
+
+        entityManager.persist(usuario);
+        entityManager.flush();
+
+        PeriodoLectivo periodo = new PeriodoLectivo();
+        periodo.setCodigo("PERIODO-TEST-INACTIVO");
+        periodo.setFechaInicio(LocalDate.of(2025, 1, 1));
+        periodo.setFechaFin(LocalDate.of(2025, 12, 31));
+        periodo.setEstado("INACTIVO");
+
+        entityManager.persist(periodo);
+        entityManager.flush();
+
+        Matricula matricula = new Matricula();
+        matricula.setNumero("MATRICULA-TEST-INACTIVA");
+        matricula.setIdEstudiante(idEstudiante);
+        matricula.setIdPeriodo(periodo.getIdPeriodo());
+        matricula.setIdUsuario(usuario.getIdUsuario());
+        matricula.setFecha(LocalDate.of(2025, 1, 15));
+
+        entityManager.persist(matricula);
+        entityManager.flush();
     }
 
     @Test
@@ -95,5 +180,37 @@ class EstudianteRepositoryTest {
         Estudiante guardado = repository.saveAndFlush(estudiante);
 
         assertThat(guardado.getIdEstudiante()).isEqualTo("TEST-EST-07");
+    }
+
+    @Test
+    void cuentaMatriculasDePeriodoActivo() {
+
+        Estudiante estudiante = crearEstudiante(
+                "TEST-EST-08", "0101234571", null, null);
+
+        repository.saveAndFlush(estudiante);
+
+        crearMatriculaActiva(estudiante.getIdEstudiante());
+
+        long cantidad = repository.contarMatriculasEnPeriodoActivo(
+                estudiante.getIdEstudiante());
+
+        assertThat(cantidad).isEqualTo(1);
+    }
+
+    @Test
+    void noCuentaMatriculasDePeriodoInactivo() {
+
+        Estudiante estudiante = crearEstudiante(
+                "TEST-EST-09", "0101234572", null, null);
+
+        repository.saveAndFlush(estudiante);
+
+        crearMatriculaInactiva(estudiante.getIdEstudiante());
+
+        long cantidad = repository.contarMatriculasEnPeriodoActivo(
+                estudiante.getIdEstudiante());
+
+        assertThat(cantidad).isZero();
     }
 }
