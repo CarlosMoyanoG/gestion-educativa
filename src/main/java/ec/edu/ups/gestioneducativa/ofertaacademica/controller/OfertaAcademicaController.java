@@ -1,0 +1,94 @@
+
+package ec.edu.ups.gestioneducativa.ofertaacademica.controller;
+
+import ec.edu.ups.gestioneducativa.common.contract.SeguridadContract;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaResponse;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignaturaRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearNivelRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearPlanEstudioRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.NivelResponse;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.PlanEstudioResponse;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Asignatura;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Nivel;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.PlanEstudio;
+import ec.edu.ups.gestioneducativa.ofertaacademica.service.OfertaAcademicaService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/oferta-academica")
+public class OfertaAcademicaController {
+
+    private final OfertaAcademicaService service;
+    private final SeguridadContract seguridad;
+
+    public OfertaAcademicaController(
+            OfertaAcademicaService service,
+            SeguridadContract seguridad) {
+        this.service = service;
+        this.seguridad = seguridad;
+    }
+
+    @PostMapping("/planes")
+    public ResponseEntity<PlanEstudioResponse> registrarPlan(
+            @Valid @RequestBody CrearPlanEstudioRequest request) {
+
+        if (!seguridad.autorizado("ofertaacademica", "crear")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        PlanEstudio plan = service.registrarPlan(request);
+
+        PlanEstudioResponse response = new PlanEstudioResponse(
+                plan.getIdPlan(),
+                plan.getCodigo(),
+                plan.getVigenciaInicio(),
+                plan.getVigenciaFin()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/niveles")
+    public ResponseEntity<NivelResponse> registrarNivel(
+            @Valid @RequestBody CrearNivelRequest request) {
+
+        if (!seguridad.autorizado("ofertaacademica", "crear")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Nivel nivel = service.registrarNivel(request);
+
+        NivelResponse response = new NivelResponse(
+                nivel.getIdNivel(),
+                nivel.getIdPlan(),
+                nivel.getNumero(),
+                nivel.getNombre()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/asignaturas")
+    public ResponseEntity<AsignaturaResponse> registrarAsignatura(
+            @Valid @RequestBody CrearAsignaturaRequest request) {
+
+        if (!seguridad.autorizado("ofertaacademica", "crear")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Asignatura asignatura = service.registrarAsignatura(request);
+
+        AsignaturaResponse response = new AsignaturaResponse(
+                asignatura.getIdAsignatura(),
+                asignatura.getIdNivel(),
+                asignatura.getCodigo(),
+                asignatura.getNombre(),
+                asignatura.getCargaHoraria()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+}

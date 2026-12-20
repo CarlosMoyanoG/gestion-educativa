@@ -1,0 +1,167 @@
+package ec.edu.ups.gestioneducativa.ofertaacademica.controller;
+
+import ec.edu.ups.gestioneducativa.common.contract.SeguridadContract;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignaturaRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearNivelRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearPlanEstudioRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Asignatura;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Nivel;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.PlanEstudio;
+import ec.edu.ups.gestioneducativa.ofertaacademica.service.OfertaAcademicaService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.LocalDate;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(OfertaAcademicaController.class)
+class OfertaAcademicaControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private OfertaAcademicaService service;
+
+    @MockitoBean
+    private SeguridadContract seguridad;
+
+    @Test
+    void registrarPlan_deberiaRetornar201CuandoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(true);
+
+        PlanEstudio plan = new PlanEstudio();
+        plan.setCodigo("PLAN-2026");
+        plan.setVigenciaInicio(LocalDate.of(2026, 1, 1));
+        plan.setVigenciaFin(LocalDate.of(2030, 12, 31));
+
+        when(service.registrarPlan(any(CrearPlanEstudioRequest.class))).thenReturn(plan);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/planes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "codigo": "PLAN-2026",
+                                  "vigenciaInicio": "2026-01-01",
+                                  "vigenciaFin": "2030-12-31"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.codigo").value("PLAN-2026"));
+    }
+
+    @Test
+    void registrarPlan_deberiaRetornar403CuandoNoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(false);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/planes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "codigo": "PLAN-2026",
+                                  "vigenciaInicio": "2026-01-01",
+                                  "vigenciaFin": "2030-12-31"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+
+        verify(service, never()).registrarPlan(any(CrearPlanEstudioRequest.class));
+    }
+
+    @Test
+    void registrarNivel_deberiaRetornar201CuandoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(true);
+
+        Nivel nivel = new Nivel();
+        nivel.setIdPlan(1);
+        nivel.setNumero((short) 1);
+        nivel.setNombre("Primero");
+
+        when(service.registrarNivel(any(CrearNivelRequest.class))).thenReturn(nivel);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/niveles")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idPlan": 1,
+                                  "numero": 1,
+                                  "nombre": "Primero"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.nombre").value("Primero"));
+    }
+
+    @Test
+    void registrarNivel_deberiaRetornar403CuandoNoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(false);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/niveles")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idPlan": 1,
+                                  "numero": 1,
+                                  "nombre": "Primero"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+
+        verify(service, never()).registrarNivel(any(CrearNivelRequest.class));
+    }
+
+    @Test
+    void registrarAsignatura_deberiaRetornar201CuandoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(true);
+
+        Asignatura asignatura = new Asignatura();
+        asignatura.setIdNivel(1);
+        asignatura.setCodigo("MAT-101");
+        asignatura.setNombre("Matemáticas");
+        asignatura.setCargaHoraria(120);
+
+        when(service.registrarAsignatura(any(CrearAsignaturaRequest.class)))
+                .thenReturn(asignatura);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/asignaturas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idNivel": 1,
+                                  "codigo": "MAT-101",
+                                  "nombre": "Matemáticas",
+                                  "cargaHoraria": 120
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.codigo").value("MAT-101"))
+                .andExpect(jsonPath("$.cargaHoraria").value(120));
+    }
+
+    @Test
+    void registrarAsignatura_deberiaRetornar403CuandoNoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(false);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/asignaturas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idNivel": 1,
+                                  "codigo": "MAT-101",
+                                  "nombre": "Matemáticas",
+                                  "cargaHoraria": 120
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+
+        verify(service, never()).registrarAsignatura(any(CrearAsignaturaRequest.class));
+    }
+}
