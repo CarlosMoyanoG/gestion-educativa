@@ -22,6 +22,9 @@ import org.springframework.web.bind.annotation.*;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignacionDocenteResponse;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignacionDocenteRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.AsignacionDocente;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearSesionRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.SesionResponse;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Sesion;
 
 import java.util.List;
 
@@ -141,6 +144,31 @@ public class OfertaAcademicaController {
                 asignacion.getRol(),
                 asignacion.getVigenciaInicio(),
                 asignacion.getVigenciaFin()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/sesiones")
+    public ResponseEntity<SesionResponse> registrarSesion(
+            @Valid @RequestBody CrearSesionRequest request) {
+
+        if (!seguridad.autorizado("ofertaacademica", "crear")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Sesion sesion = service.registrarSesion(request);
+
+        SesionResponse response = new SesionResponse(
+                sesion.getIdSesion(),
+                sesion.getIdGrupo(),
+                sesion.getIdEspacio(),
+                sesion.getDiaSemana(),
+                sesion.getFechaInicio(),
+                sesion.getFechaFin(),
+                sesion.getHoraInicio(),
+                sesion.getHoraFin(),
+                sesion.getPresencial()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

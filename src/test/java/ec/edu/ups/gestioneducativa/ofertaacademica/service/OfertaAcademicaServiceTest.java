@@ -34,6 +34,9 @@ import ec.edu.ups.gestioneducativa.personas.model.Docente;
 import ec.edu.ups.gestioneducativa.configuracion.model.PeriodoLectivo;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Sesion;
 import java.time.LocalTime;
+import ec.edu.ups.gestioneducativa.ofertaacademica.repository.EspacioRepository;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearSesionRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Espacio;
 
 import java.time.LocalDate;
 
@@ -68,6 +71,9 @@ class OfertaAcademicaServiceTest {
     @Mock
     private SesionRepository sesionRepository;
 
+    @Mock
+    private EspacioRepository espacioRepository;
+    
     @InjectMocks
     private OfertaAcademicaService service;
 
@@ -650,6 +656,198 @@ class OfertaAcademicaServiceTest {
 
         verify(asignacionDocenteRepository, never())
                 .save(any(AsignacionDocente.class));
+    }
+
+    @Test
+    void registrarSesion_deberiaGuardarSesionPresencialConEspacioValido() {
+        CrearSesionRequest request = new CrearSesionRequest(
+                1,
+                10,
+                (short) 1,
+                LocalDate.of(2026, 3, 1),
+                LocalDate.of(2026, 7, 31),
+                LocalTime.of(8, 0),
+                LocalTime.of(10, 0),
+                true
+        );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setCupo(30);
+
+        Espacio espacio = new Espacio();
+        espacio.setIdEspacio(10);
+        espacio.setCapacidad(40);
+        espacio.setActivo(true);
+
+        when(grupoRepository.findById(1))
+                .thenReturn(Optional.of(grupo));
+        when(espacioRepository.findById(10))
+                .thenReturn(Optional.of(espacio));
+        when(sesionRepository.save(any(Sesion.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Sesion resultado = service.registrarSesion(request);
+
+        assertEquals(1, resultado.getIdGrupo());
+        assertEquals(10, resultado.getIdEspacio());
+        assertTrue(resultado.getPresencial());
+
+        verify(sesionRepository).save(any(Sesion.class));
+    }
+
+    @Test
+    void registrarSesion_deberiaGuardarSesionNoPresencialSinEspacio() {
+        CrearSesionRequest request = new CrearSesionRequest(
+                1,
+                null,
+                (short) 2,
+                LocalDate.of(2026, 3, 1),
+                LocalDate.of(2026, 7, 31),
+                LocalTime.of(8, 0),
+                LocalTime.of(10, 0),
+                false
+        );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setCupo(30);
+
+        when(grupoRepository.findById(1))
+                .thenReturn(Optional.of(grupo));
+        when(sesionRepository.save(any(Sesion.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Sesion resultado = service.registrarSesion(request);
+
+        assertEquals(1, resultado.getIdGrupo());
+        assertNull(resultado.getIdEspacio());
+        assertFalse(resultado.getPresencial());
+
+        verify(espacioRepository, never()).findById(any());
+        verify(sesionRepository).save(any(Sesion.class));
+    }
+
+    @Test
+    void registrarSesion_deberiaRechazarEspacioInactivo() {
+        CrearSesionRequest request = new CrearSesionRequest(
+                1,
+                10,
+                (short) 1,
+                LocalDate.of(2026, 3, 1),
+                LocalDate.of(2026, 7, 31),
+                LocalTime.of(8, 0),
+                LocalTime.of(10, 0),
+                true
+        );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setCupo(30);
+
+        Espacio espacio = new Espacio();
+        espacio.setIdEspacio(10);
+        espacio.setCapacidad(40);
+        espacio.setActivo(false);
+
+        when(grupoRepository.findById(1))
+                .thenReturn(Optional.of(grupo));
+        when(espacioRepository.findById(10))
+                .thenReturn(Optional.of(espacio));
+
+        assertThrows(
+                BusinessRuleException.class,
+                () -> service.registrarSesion(request)
+        );
+
+        verify(sesionRepository, never()).save(any(Sesion.class));
+    }
+
+    @Test
+    void registrarSesion_deberiaRechazarCapacidadInsuficiente() {
+        CrearSesionRequest request = new CrearSesionRequest(
+                1,
+                10,
+                (short) 1,
+                LocalDate.of(2026, 3, 1),
+                LocalDate.of(2026, 7, 31),
+                LocalTime.of(8, 0),
+                LocalTime.of(10, 0),
+                true
+        );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setCupo(40);
+
+        Espacio espacio = new Espacio();
+        espacio.setIdEspacio(10);
+        espacio.setCapacidad(30);
+        espacio.setActivo(true);
+
+        when(grupoRepository.findById(1))
+                .thenReturn(Optional.of(grupo));
+        when(espacioRepository.findById(10))
+                .thenReturn(Optional.of(espacio));
+
+        assertThrows(
+                BusinessRuleException.class,
+                () -> service.registrarSesion(request)
+        );
+
+        verify(sesionRepository, never()).save(any(Sesion.class));
+    }
+
+    @Test
+    void registrarSesion_deberiaRechazarSesionPresencialSinEspacio() {
+        CrearSesionRequest request = new CrearSesionRequest(
+                1,
+                null,
+                (short) 1,
+                LocalDate.of(2026, 3, 1),
+                LocalDate.of(2026, 7, 31),
+                LocalTime.of(8, 0),
+                LocalTime.of(10, 0),
+                true
+        );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setCupo(30);
+
+        when(grupoRepository.findById(1))
+                .thenReturn(Optional.of(grupo));
+
+        assertThrows(
+                BusinessRuleException.class,
+                () -> service.registrarSesion(request)
+        );
+
+        verify(sesionRepository, never()).save(any(Sesion.class));
+    }
+
+    @Test
+    void registrarSesion_deberiaRechazarGrupoInexistente() {
+        CrearSesionRequest request = new CrearSesionRequest(
+                1,
+                null,
+                (short) 1,
+                LocalDate.of(2026, 3, 1),
+                LocalDate.of(2026, 7, 31),
+                LocalTime.of(8, 0),
+                LocalTime.of(10, 0),
+                false
+        );
+
+        when(grupoRepository.findById(1))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.registrarSesion(request)
+        );
+
+        verify(sesionRepository, never()).save(any(Sesion.class));
     }
 }
 

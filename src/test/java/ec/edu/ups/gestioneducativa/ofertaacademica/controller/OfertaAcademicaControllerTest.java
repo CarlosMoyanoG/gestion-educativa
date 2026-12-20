@@ -18,6 +18,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignacionDocenteRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.AsignacionDocente;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearSesionRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Sesion;
 
 import java.time.LocalDate;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaConsultaResponse;
@@ -343,6 +345,93 @@ class OfertaAcademicaControllerTest {
 
         verify(service, never()).registrarAsignacionDocente(
                 any(CrearAsignacionDocenteRequest.class));
+    }
+
+        @Test
+    void registrarSesion_deberiaRetornar201CuandoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(true);
+
+        Sesion sesion = new Sesion();
+        sesion.setIdSesion(1);
+        sesion.setIdGrupo(2);
+        sesion.setIdEspacio(10);
+        sesion.setDiaSemana((short) 1);
+        sesion.setFechaInicio(LocalDate.of(2026, 3, 1));
+        sesion.setFechaFin(LocalDate.of(2026, 7, 31));
+        sesion.setHoraInicio(java.time.LocalTime.of(8, 0));
+        sesion.setHoraFin(java.time.LocalTime.of(10, 0));
+        sesion.setPresencial(true);
+
+        when(service.registrarSesion(any(CrearSesionRequest.class)))
+                .thenReturn(sesion);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/sesiones")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idGrupo": 2,
+                                  "idEspacio": 10,
+                                  "diaSemana": 1,
+                                  "fechaInicio": "2026-03-01",
+                                  "fechaFin": "2026-07-31",
+                                  "horaInicio": "08:00:00",
+                                  "horaFin": "10:00:00",
+                                  "presencial": true
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.idSesion").value(1))
+                .andExpect(jsonPath("$.idGrupo").value(2))
+                .andExpect(jsonPath("$.idEspacio").value(10))
+                .andExpect(jsonPath("$.diaSemana").value(1))
+                .andExpect(jsonPath("$.presencial").value(true));
+    }
+
+    @Test
+    void registrarSesion_deberiaRetornar403CuandoNoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(false);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/sesiones")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idGrupo": 2,
+                                  "idEspacio": 10,
+                                  "diaSemana": 1,
+                                  "fechaInicio": "2026-03-01",
+                                  "fechaFin": "2026-07-31",
+                                  "horaInicio": "08:00:00",
+                                  "horaFin": "10:00:00",
+                                  "presencial": true
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+
+        verify(service, never()).registrarSesion(
+                any(CrearSesionRequest.class));
+    }
+
+    @Test
+    void registrarSesion_deberiaRetornar400CuandoFaltanDatosObligatorios() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(true);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/sesiones")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idGrupo": null,
+                                  "diaSemana": null,
+                                  "fechaInicio": null,
+                                  "fechaFin": null,
+                                  "horaInicio": null,
+                                  "horaFin": null,
+                                  "presencial": null
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verify(service, never()).registrarSesion(
+                any(CrearSesionRequest.class));
     }
 }
 

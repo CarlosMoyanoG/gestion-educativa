@@ -28,6 +28,9 @@ import ec.edu.ups.gestioneducativa.ofertaacademica.repository.AsignacionDocenteR
 import ec.edu.ups.gestioneducativa.ofertaacademica.repository.SesionRepository;
 import java.time.LocalDate;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignacionDocenteRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearSesionRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Espacio;
+import ec.edu.ups.gestioneducativa.ofertaacademica.repository.EspacioRepository;
 
 
 @Service
@@ -42,6 +45,7 @@ public class OfertaAcademicaService {
     private final DocenteRepository docenteRepository;
     private final AsignacionDocenteRepository asignacionDocenteRepository;
     private final SesionRepository sesionRepository;
+    private final EspacioRepository espacioRepository;
 
     public OfertaAcademicaService(
             PlanEstudioRepository planRepository,
@@ -51,7 +55,8 @@ public class OfertaAcademicaService {
             PeriodoLectivoRepository periodoRepository,
             DocenteRepository docenteRepository,
             AsignacionDocenteRepository asignacionDocenteRepository,
-            SesionRepository sesionRepository) {
+            SesionRepository sesionRepository,
+            EspacioRepository espacioRepository) {
 
         this.planRepository = planRepository;
         this.nivelRepository = nivelRepository;
@@ -61,6 +66,7 @@ public class OfertaAcademicaService {
         this.docenteRepository = docenteRepository;
         this.asignacionDocenteRepository = asignacionDocenteRepository;
         this.sesionRepository = sesionRepository;
+        this.espacioRepository = espacioRepository;
     }
 
     @Transactional
@@ -303,6 +309,61 @@ public class OfertaAcademicaService {
         return false;
     }
 
+    @Transactional
+    public Sesion registrarSesion(CrearSesionRequest request) {
+
+        Grupo grupo = grupoRepository.findById(request.idGrupo())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No existe el grupo indicado"));
+
+        if (request.fechaFin().isBefore(request.fechaInicio())) {
+            throw new BusinessRuleException(
+                    "La fecha final no puede ser anterior a la fecha inicial");
+        }
+
+        if (!request.horaFin().isAfter(request.horaInicio())) {
+            throw new BusinessRuleException(
+                    "La hora final debe ser posterior a la hora inicial");
+        }
+
+        Integer idEspacio = null;
+
+        if (Boolean.TRUE.equals(request.presencial())) {
+
+            if (request.idEspacio() == null) {
+                throw new BusinessRuleException(
+                        "Las sesiones presenciales requieren un espacio");
+            }
+
+            Espacio espacio = espacioRepository.findById(request.idEspacio())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "No existe el espacio indicado"));
+
+            if (!Boolean.TRUE.equals(espacio.getActivo())) {
+                throw new BusinessRuleException(
+                        "No se puede asignar un espacio inactivo");
+            }
+
+            if (espacio.getCapacidad() < grupo.getCupo()) {
+                throw new BusinessRuleException(
+                        "La capacidad del espacio no cubre el cupo del grupo");
+            }
+
+            idEspacio = espacio.getIdEspacio();
+        }
+
+        Sesion sesion = new Sesion();
+        sesion.setIdGrupo(grupo.getIdGrupo());
+        sesion.setIdEspacio(idEspacio);
+        sesion.setDiaSemana(request.diaSemana());
+        sesion.setFechaInicio(request.fechaInicio());
+        sesion.setFechaFin(request.fechaFin());
+        sesion.setHoraInicio(request.horaInicio());
+        sesion.setHoraFin(request.horaFin());
+        sesion.setPresencial(request.presencial());
+
+        return sesionRepository.save(sesion);
+    }
 
     public List<AsignaturaConsultaResponse> consultarAsignaturas(
             Integer idPlan, Integer idNivel) {
