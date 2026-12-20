@@ -25,6 +25,15 @@ import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearGrupoRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Grupo;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.ModalidadGrupo;
 import ec.edu.ups.gestioneducativa.ofertaacademica.repository.GrupoRepository;
+import ec.edu.ups.gestioneducativa.personas.repository.DocenteRepository;
+import ec.edu.ups.gestioneducativa.ofertaacademica.repository.AsignacionDocenteRepository;
+import ec.edu.ups.gestioneducativa.ofertaacademica.repository.SesionRepository;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignacionDocenteRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.AsignacionDocente;
+import ec.edu.ups.gestioneducativa.personas.model.Docente;
+import ec.edu.ups.gestioneducativa.configuracion.model.PeriodoLectivo;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Sesion;
+import java.time.LocalTime;
 
 import java.time.LocalDate;
 
@@ -49,7 +58,16 @@ class OfertaAcademicaServiceTest {
 
     @Mock
     private PeriodoLectivoRepository periodoRepository;
-    
+
+    @Mock
+    private DocenteRepository docenteRepository;
+
+    @Mock
+    private AsignacionDocenteRepository asignacionDocenteRepository;
+
+    @Mock
+    private SesionRepository sesionRepository;
+
     @InjectMocks
     private OfertaAcademicaService service;
 
@@ -406,6 +424,232 @@ class OfertaAcademicaServiceTest {
                 () -> service.registrarGrupo(request));
 
         verify(grupoRepository, never()).save(any(Grupo.class));
+    }
+
+    @Test
+    void registrarAsignacionDocente_deberiaRegistrarCuandoLosDatosSonValidos() {
+        CrearAsignacionDocenteRequest request =
+                new CrearAsignacionDocenteRequest(
+                        1,
+                        "DOC-1",
+                        "TITULAR",
+                        LocalDate.of(2026, 3, 1),
+                        LocalDate.of(2026, 7, 31)
+                );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setIdPeriodo(2);
+
+        Docente docente = new Docente();
+        docente.setIdDocente("DOC-1");
+        docente.setEstado("ACTIVO");
+
+        PeriodoLectivo periodo = new PeriodoLectivo();
+        periodo.setIdPeriodo(2);
+        periodo.setFechaInicio(LocalDate.of(2026, 1, 1));
+        periodo.setFechaFin(LocalDate.of(2026, 12, 31));
+
+        when(grupoRepository.findById(1)).thenReturn(Optional.of(grupo));
+        when(docenteRepository.findById("DOC-1")).thenReturn(Optional.of(docente));
+        when(periodoRepository.findById(2)).thenReturn(Optional.of(periodo));
+        when(asignacionDocenteRepository
+                .existsByIdGrupoAndIdDocenteAndVigenciaInicio(
+                        1, "DOC-1", LocalDate.of(2026, 3, 1)))
+                .thenReturn(false);
+        when(sesionRepository.findByIdGrupo(1)).thenReturn(List.of());
+        when(asignacionDocenteRepository.findByIdDocente("DOC-1"))
+                .thenReturn(List.of());
+        when(asignacionDocenteRepository.save(any(AsignacionDocente.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        AsignacionDocente resultado =
+                service.registrarAsignacionDocente(request);
+
+        assertNotNull(resultado);
+        assertEquals(1, resultado.getIdGrupo());
+        assertEquals("DOC-1", resultado.getIdDocente());
+        assertEquals("TITULAR", resultado.getRol());
+        assertEquals(LocalDate.of(2026, 3, 1), resultado.getVigenciaInicio());
+        assertEquals(LocalDate.of(2026, 7, 31), resultado.getVigenciaFin());
+
+        verify(asignacionDocenteRepository).save(any(AsignacionDocente.class));
+    }
+
+    @Test
+    void registrarAsignacionDocente_deberiaRechazarDocenteInactivo() {
+        CrearAsignacionDocenteRequest request =
+                new CrearAsignacionDocenteRequest(
+                        1,
+                        "DOC-1",
+                        "TITULAR",
+                        LocalDate.of(2026, 3, 1),
+                        LocalDate.of(2026, 7, 31)
+                );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setIdPeriodo(2);
+
+        Docente docente = new Docente();
+        docente.setIdDocente("DOC-1");
+        docente.setEstado("INACTIVO");
+
+        when(grupoRepository.findById(1)).thenReturn(Optional.of(grupo));
+        when(docenteRepository.findById("DOC-1")).thenReturn(Optional.of(docente));
+
+        assertThrows(
+                BusinessRuleException.class,
+                () -> service.registrarAsignacionDocente(request)
+        );
+
+        verify(asignacionDocenteRepository, never())
+                .save(any(AsignacionDocente.class));
+    }
+
+    @Test
+    void registrarAsignacionDocente_deberiaRechazarVigenciaFueraDelPeriodo() {
+        CrearAsignacionDocenteRequest request =
+                new CrearAsignacionDocenteRequest(
+                        1,
+                        "DOC-1",
+                        "TITULAR",
+                        LocalDate.of(2025, 12, 1),
+                        LocalDate.of(2026, 7, 31)
+                );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setIdPeriodo(2);
+
+        Docente docente = new Docente();
+        docente.setIdDocente("DOC-1");
+        docente.setEstado("ACTIVO");
+
+        PeriodoLectivo periodo = new PeriodoLectivo();
+        periodo.setIdPeriodo(2);
+        periodo.setFechaInicio(LocalDate.of(2026, 1, 1));
+        periodo.setFechaFin(LocalDate.of(2026, 12, 31));
+
+        when(grupoRepository.findById(1)).thenReturn(Optional.of(grupo));
+        when(docenteRepository.findById("DOC-1")).thenReturn(Optional.of(docente));
+        when(periodoRepository.findById(2)).thenReturn(Optional.of(periodo));
+
+        assertThrows(
+                BusinessRuleException.class,
+                () -> service.registrarAsignacionDocente(request)
+        );
+
+        verify(asignacionDocenteRepository, never())
+                .save(any(AsignacionDocente.class));
+    }
+
+    @Test
+    void registrarAsignacionDocente_deberiaRechazarAsignacionDuplicada() {
+        CrearAsignacionDocenteRequest request =
+                new CrearAsignacionDocenteRequest(
+                        1,
+                        "DOC-1",
+                        "TITULAR",
+                        LocalDate.of(2026, 3, 1),
+                        LocalDate.of(2026, 7, 31)
+                );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setIdPeriodo(2);
+
+        Docente docente = new Docente();
+        docente.setIdDocente("DOC-1");
+        docente.setEstado("ACTIVO");
+
+        PeriodoLectivo periodo = new PeriodoLectivo();
+        periodo.setIdPeriodo(2);
+        periodo.setFechaInicio(LocalDate.of(2026, 1, 1));
+        periodo.setFechaFin(LocalDate.of(2026, 12, 31));
+
+        when(grupoRepository.findById(1)).thenReturn(Optional.of(grupo));
+        when(docenteRepository.findById("DOC-1")).thenReturn(Optional.of(docente));
+        when(periodoRepository.findById(2)).thenReturn(Optional.of(periodo));
+        when(asignacionDocenteRepository
+                .existsByIdGrupoAndIdDocenteAndVigenciaInicio(
+                        1, "DOC-1", LocalDate.of(2026, 3, 1)))
+                .thenReturn(true);
+
+        assertThrows(
+                ConflictException.class,
+                () -> service.registrarAsignacionDocente(request)
+        );
+
+        verify(asignacionDocenteRepository, never())
+                .save(any(AsignacionDocente.class));
+    }
+
+    @Test
+    void registrarAsignacionDocente_deberiaRechazarConflictoDeHorario() {
+        CrearAsignacionDocenteRequest request =
+                new CrearAsignacionDocenteRequest(
+                        1,
+                        "DOC-1",
+                        "TITULAR",
+                        LocalDate.of(2026, 3, 1),
+                        LocalDate.of(2026, 7, 31)
+                );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setIdPeriodo(2);
+
+        Docente docente = new Docente();
+        docente.setIdDocente("DOC-1");
+        docente.setEstado("ACTIVO");
+
+        PeriodoLectivo periodo = new PeriodoLectivo();
+        periodo.setIdPeriodo(2);
+        periodo.setFechaInicio(LocalDate.of(2026, 1, 1));
+        periodo.setFechaFin(LocalDate.of(2026, 12, 31));
+
+        AsignacionDocente asignacionExistente = new AsignacionDocente();
+        asignacionExistente.setIdGrupo(2);
+        asignacionExistente.setIdDocente("DOC-1");
+        asignacionExistente.setVigenciaInicio(LocalDate.of(2026, 3, 1));
+        asignacionExistente.setVigenciaFin(LocalDate.of(2026, 7, 31));
+
+        Sesion sesionNueva = new Sesion();
+        sesionNueva.setDiaSemana((short) 1);
+        sesionNueva.setFechaInicio(LocalDate.of(2026, 3, 1));
+        sesionNueva.setFechaFin(LocalDate.of(2026, 7, 31));
+        sesionNueva.setHoraInicio(LocalTime.of(8, 0));
+        sesionNueva.setHoraFin(LocalTime.of(10, 0));
+
+        Sesion sesionExistente = new Sesion();
+        sesionExistente.setDiaSemana((short) 1);
+        sesionExistente.setFechaInicio(LocalDate.of(2026, 3, 1));
+        sesionExistente.setFechaFin(LocalDate.of(2026, 7, 31));
+        sesionExistente.setHoraInicio(LocalTime.of(9, 0));
+        sesionExistente.setHoraFin(LocalTime.of(11, 0));
+
+        when(grupoRepository.findById(1)).thenReturn(Optional.of(grupo));
+        when(docenteRepository.findById("DOC-1")).thenReturn(Optional.of(docente));
+        when(periodoRepository.findById(2)).thenReturn(Optional.of(periodo));
+        when(asignacionDocenteRepository
+                .existsByIdGrupoAndIdDocenteAndVigenciaInicio(
+                        1, "DOC-1", LocalDate.of(2026, 3, 1)))
+                .thenReturn(false);
+        when(sesionRepository.findByIdGrupo(1))
+                .thenReturn(List.of(sesionNueva));
+        when(asignacionDocenteRepository.findByIdDocente("DOC-1"))
+                .thenReturn(List.of(asignacionExistente));
+        when(sesionRepository.findByIdGrupo(2))
+                .thenReturn(List.of(sesionExistente));
+
+        assertThrows(
+                BusinessRuleException.class,
+                () -> service.registrarAsignacionDocente(request)
+        );
+
+        verify(asignacionDocenteRepository, never())
+                .save(any(AsignacionDocente.class));
     }
 }
 

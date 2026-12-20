@@ -19,6 +19,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignacionDocenteResponse;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignacionDocenteRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.AsignacionDocente;
 
 import java.util.List;
 
@@ -115,6 +118,29 @@ public class OfertaAcademicaController {
                 grupo.getModalidad(),
                 grupo.getCupo(),
                 grupo.getCuposDisponibles()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/asignaciones-docentes")
+    public ResponseEntity<AsignacionDocenteResponse> registrarAsignacionDocente(
+            @Valid @RequestBody CrearAsignacionDocenteRequest request) {
+
+        if (!seguridad.autorizado("ofertaacademica", "crear")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        AsignacionDocente asignacion =
+                service.registrarAsignacionDocente(request);
+
+        AsignacionDocenteResponse response = new AsignacionDocenteResponse(
+                asignacion.getIdAsignacion(),
+                asignacion.getIdGrupo(),
+                asignacion.getIdDocente(),
+                asignacion.getRol(),
+                asignacion.getVigenciaInicio(),
+                asignacion.getVigenciaFin()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

@@ -20,6 +20,15 @@ import ec.edu.ups.gestioneducativa.ofertaacademica.repository.PlanEstudioReposit
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ec.edu.ups.gestioneducativa.personas.model.Docente;
+import ec.edu.ups.gestioneducativa.personas.repository.DocenteRepository;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.AsignacionDocente;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Sesion;
+import ec.edu.ups.gestioneducativa.ofertaacademica.repository.AsignacionDocenteRepository;
+import ec.edu.ups.gestioneducativa.ofertaacademica.repository.SesionRepository;
+import java.time.LocalDate;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignacionDocenteRequest;
+
 
 @Service
 @Transactional(readOnly = true)
@@ -30,18 +39,28 @@ public class OfertaAcademicaService {
     private final AsignaturaRepository asignaturaRepository;
     private final GrupoRepository grupoRepository;
     private final PeriodoLectivoRepository periodoRepository;
+    private final DocenteRepository docenteRepository;
+    private final AsignacionDocenteRepository asignacionDocenteRepository;
+    private final SesionRepository sesionRepository;
 
     public OfertaAcademicaService(
             PlanEstudioRepository planRepository,
             NivelRepository nivelRepository,
             AsignaturaRepository asignaturaRepository,
             GrupoRepository grupoRepository,
-            PeriodoLectivoRepository periodoRepository) {
+            PeriodoLectivoRepository periodoRepository,
+            DocenteRepository docenteRepository,
+            AsignacionDocenteRepository asignacionDocenteRepository,
+            SesionRepository sesionRepository) {
+
         this.planRepository = planRepository;
         this.nivelRepository = nivelRepository;
         this.asignaturaRepository = asignaturaRepository;
         this.grupoRepository = grupoRepository;
         this.periodoRepository = periodoRepository;
+        this.docenteRepository = docenteRepository;
+        this.asignacionDocenteRepository = asignacionDocenteRepository;
+        this.sesionRepository = sesionRepository;
     }
 
     @Transactional
@@ -142,6 +161,148 @@ public class OfertaAcademicaService {
 
         return grupoRepository.save(grupo);
     }
+
+
+    @Transactional
+    public AsignacionDocente registrarAsignacionDocente(
+            CrearAsignacionDocenteRequest request) {
+
+        Grupo grupo = grupoRepository.findById(request.idGrupo())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No existe el grupo indicado"));
+
+        Docente docente = docenteRepository.findById(request.idDocente())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No existe el docente indicado"));
+
+        if (!"ACTIVO".equals(docente.getEstado())) {
+            throw new BusinessRuleException(
+                    "No se puede asignar un docente que no esté activo");
+        }
+
+        var periodo = periodoRepository.findById(grupo.getIdPeriodo())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No existe el período lectivo del grupo"));
+
+        LocalDate inicio = request.vigenciaInicio();
+        LocalDate fin = request.vigenciaFin();
+
+        if (fin.isBefore(inicio)) {
+            throw new BusinessRuleException(
+                    "La vigencia final no puede ser anterior a la inicial");
+        }
+
+        if (inicio.isBefore(periodo.getFechaInicio())
+                || fin.isAfter(periodo.getFechaFin())) {
+            throw new BusinessRuleException(
+                    "La vigencia de la asignación debe estar dentro del período lectivo");
+        }
+
+        if (asignacionDocenteRepository
+                .existsByIdGrupoAndIdDocenteAndVigenciaInicio(
+                        request.idGrupo(),
+                        request.idDocente(),
+                        inicio)) {
+            throw new ConflictException(
+                    "Ya existe una asignación del docente para ese grupo y fecha de inicio");
+        }
+
+        if (hayConflictoHorario(
+                request.idDocente(),
+                request.idGrupo(),
+                inicio,
+                fin)) {
+            throw new BusinessRuleException(
+                    "El docente ya tiene otra asignación con conflicto de horario");
+        }
+
+        AsignacionDocente asignacion = new AsignacionDocente();
+        asignacion.setIdGrupo(request.idGrupo());
+        asignacion.setIdDocente(request.idDocente());
+        asignacion.setRol(request.rol().trim());
+        asignacion.setVigenciaInicio(inicio);
+        asignacion.setVigenciaFin(fin);
+
+        return asignacionDocenteRepository.save(asignacion);
+    }
+
+    private boolean hayConflictoHorario(
+            String idDocente,
+            Integer idGrupoNuevo,
+            LocalDate vigenciaInicio,
+            LocalDate vigenciaFin) {
+
+        List<Sesion> sesionesNuevas =
+                sesionRepository.findByIdGrupo(idGrupoNuevo);
+
+        List<AsignacionDocente> asignacionesExistentes =
+                asignacionDocenteRepository.findByIdDocente(idDocente);
+
+        for (AsignacionDocente existente : asignacionesExistentes) {
+
+            if (existente.getIdGrupo().equals(idGrupoNuevo)) {
+                continue;
+            }
+
+            List<Sesion> sesionesExistentes =
+                    sesionRepository.findByIdGrupo(existente.getIdGrupo());
+
+            for (Sesion nueva : sesionesNuevas) {
+                for (Sesion anterior : sesionesExistentes) {
+
+                    if (!nueva.getDiaSemana().equals(anterior.getDiaSemana())) {
+                        continue;
+                    }
+
+                    if (!nueva.getHoraInicio().isBefore(anterior.getHoraFin())
+                            || !nueva.getHoraFin().isAfter(anterior.getHoraInicio())) {
+                        continue;
+                    }
+
+                    LocalDate desde = vigenciaInicio;
+                    if (desde.isBefore(existente.getVigenciaInicio())) {
+                        desde = existente.getVigenciaInicio();
+                    }
+                    if (desde.isBefore(nueva.getFechaInicio())) {
+                        desde = nueva.getFechaInicio();
+                    }
+                    if (desde.isBefore(anterior.getFechaInicio())) {
+                        desde = anterior.getFechaInicio();
+                    }
+
+                    LocalDate hasta = vigenciaFin;
+                    if (hasta.isAfter(existente.getVigenciaFin())) {
+                        hasta = existente.getVigenciaFin();
+                    }
+                    if (hasta.isAfter(nueva.getFechaFin())) {
+                        hasta = nueva.getFechaFin();
+                    }
+                    if (hasta.isAfter(anterior.getFechaFin())) {
+                        hasta = anterior.getFechaFin();
+                    }
+
+                    if (!desde.isAfter(hasta)) {
+                        int diaSemana = nueva.getDiaSemana();
+
+                        int diasHastaCoincidencia = Math.floorMod(
+                                diaSemana - desde.getDayOfWeek().getValue(),
+                                7
+                        );
+
+                        LocalDate primeraCoincidencia =
+                                desde.plusDays(diasHastaCoincidencia);
+
+                        if (!primeraCoincidencia.isAfter(hasta)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
 
     public List<AsignaturaConsultaResponse> consultarAsignaturas(
             Integer idPlan, Integer idNivel) {

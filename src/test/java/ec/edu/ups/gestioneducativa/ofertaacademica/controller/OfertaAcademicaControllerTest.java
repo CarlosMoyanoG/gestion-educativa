@@ -16,6 +16,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignacionDocenteRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.AsignacionDocente;
 
 import java.time.LocalDate;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaConsultaResponse;
@@ -263,6 +265,84 @@ class OfertaAcademicaControllerTest {
                 .andExpect(status().isForbidden());
 
         verify(service, never()).registrarGrupo(any(CrearGrupoRequest.class));
+    }
+
+    @Test
+    void registrarAsignacionDocente_deberiaRetornar201CuandoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(true);
+
+        AsignacionDocente asignacion = new AsignacionDocente();
+        asignacion.setIdAsignacion(1);
+        asignacion.setIdGrupo(2);
+        asignacion.setIdDocente("DOC-1");
+        asignacion.setRol("TITULAR");
+        asignacion.setVigenciaInicio(LocalDate.of(2026, 3, 1));
+        asignacion.setVigenciaFin(LocalDate.of(2026, 7, 31));
+
+        when(service.registrarAsignacionDocente(
+                any(CrearAsignacionDocenteRequest.class)))
+                .thenReturn(asignacion);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/asignaciones-docentes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idGrupo": 2,
+                                  "idDocente": "DOC-1",
+                                  "rol": "TITULAR",
+                                  "vigenciaInicio": "2026-03-01",
+                                  "vigenciaFin": "2026-07-31"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.idAsignacion").value(1))
+                .andExpect(jsonPath("$.idGrupo").value(2))
+                .andExpect(jsonPath("$.idDocente").value("DOC-1"))
+                .andExpect(jsonPath("$.rol").value("TITULAR"))
+                .andExpect(jsonPath("$.vigenciaInicio").value("2026-03-01"))
+                .andExpect(jsonPath("$.vigenciaFin").value("2026-07-31"));
+    }
+
+    @Test
+    void registrarAsignacionDocente_deberiaRetornar403CuandoNoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(false);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/asignaciones-docentes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idGrupo": 2,
+                                  "idDocente": "DOC-1",
+                                  "rol": "TITULAR",
+                                  "vigenciaInicio": "2026-03-01",
+                                  "vigenciaFin": "2026-07-31"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+
+        verify(service, never()).registrarAsignacionDocente(
+                any(CrearAsignacionDocenteRequest.class));
+    }
+
+    @Test
+    void registrarAsignacionDocente_deberiaRetornar400CuandoFaltanDatosObligatorios() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(true);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/asignaciones-docentes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idGrupo": null,
+                                  "idDocente": "",
+                                  "rol": "",
+                                  "vigenciaInicio": null,
+                                  "vigenciaFin": null
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verify(service, never()).registrarAsignacionDocente(
+                any(CrearAsignacionDocenteRequest.class));
     }
 }
 
