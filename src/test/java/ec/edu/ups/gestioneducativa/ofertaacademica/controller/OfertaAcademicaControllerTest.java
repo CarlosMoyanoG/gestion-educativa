@@ -16,7 +16,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaConsultaResponse;
+import java.util.List;
 
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -164,4 +168,42 @@ class OfertaAcademicaControllerTest {
 
         verify(service, never()).registrarAsignatura(any(CrearAsignaturaRequest.class));
     }
+
+
+    @Test
+    void consultarAsignaturas_deberiaRetornar200CuandoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "leer")).thenReturn(true);
+
+        AsignaturaConsultaResponse asignatura = new AsignaturaConsultaResponse(
+                "MAT-101",
+                "Matemáticas",
+                120,
+                LocalDate.of(2026, 1, 1),
+                LocalDate.of(2030, 12, 31)
+        );
+
+        when(service.consultarAsignaturas(1, 2))
+                .thenReturn(List.of(asignatura));
+
+        mockMvc.perform(get(
+                        "/api/v1/oferta-academica/planes/1/niveles/2/asignaturas"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].codigo").value("MAT-101"))
+                .andExpect(jsonPath("$[0].nombre").value("Matemáticas"))
+                .andExpect(jsonPath("$[0].cargaHoraria").value(120))
+                .andExpect(jsonPath("$[0].vigenciaInicio").value("2026-01-01"))
+                .andExpect(jsonPath("$[0].vigenciaFin").value("2030-12-31"));
+    }
+
+    @Test
+    void consultarAsignaturas_deberiaRetornar403CuandoNoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "leer")).thenReturn(false);
+
+        mockMvc.perform(get(
+                        "/api/v1/oferta-academica/planes/1/niveles/2/asignaturas"))
+                .andExpect(status().isForbidden());
+
+        verify(service, never()).consultarAsignaturas(1, 2);
+    }
+
 }

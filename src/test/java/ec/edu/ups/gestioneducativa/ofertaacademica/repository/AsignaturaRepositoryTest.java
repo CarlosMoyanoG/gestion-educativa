@@ -11,6 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -97,6 +98,30 @@ class AsignaturaRepositoryTest {
 
         assertThat(repository.existsByCodigo("TEST-MAT-05")).isTrue();
         assertThat(repository.existsByCodigo("TEST-MAT-06")).isFalse();
+    }
+
+    @Test
+    void buscaAsignaturasPorPlanYNivel() {
+        Nivel nivel = crearNivel("TEST-ASIG-06");
+
+        Asignatura primera = crearAsignatura(
+                nivel.getIdNivel(), "TEST-MAT-06B", 120);
+
+        Asignatura segunda = crearAsignatura(
+                nivel.getIdNivel(), "TEST-MAT-06A", 100);
+
+        repository.saveAndFlush(primera);
+        repository.saveAndFlush(segunda);
+
+        List<Asignatura> resultado = repository.buscarPorPlanYNivel(
+                nivel.getIdPlan(),
+                nivel.getIdNivel()
+        );
+
+        assertThat(resultado)
+                .hasSize(2)
+                .extracting(Asignatura::getCodigo)
+                .containsExactly("TEST-MAT-06A", "TEST-MAT-06B");
     }
 
     private Nivel crearNivel(String codigoPlan) {

@@ -2,6 +2,7 @@
 package ec.edu.ups.gestioneducativa.ofertaacademica.controller;
 
 import ec.edu.ups.gestioneducativa.common.contract.SeguridadContract;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaConsultaResponse;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaResponse;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignaturaRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearNivelRequest;
@@ -16,6 +17,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/oferta-academica")
@@ -90,5 +93,20 @@ public class OfertaAcademicaController {
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/planes/{idPlan}/niveles/{idNivel}/asignaturas")
+    public ResponseEntity<List<AsignaturaConsultaResponse>> consultarAsignaturas(
+            @PathVariable Integer idPlan,
+            @PathVariable Integer idNivel) {
+
+        if (!seguridad.autorizado("ofertaacademica", "leer")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        List<AsignaturaConsultaResponse> asignaturas =
+                service.consultarAsignaturas(idPlan, idNivel);
+
+        return ResponseEntity.ok(asignaturas);
     }
 }

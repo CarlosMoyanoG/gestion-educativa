@@ -17,6 +17,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaConsultaResponse;
+import java.util.List;
+import java.util.Optional;
 
 import java.time.LocalDate;
 
@@ -202,4 +205,107 @@ class OfertaAcademicaServiceTest {
 
         verify(asignaturaRepository, never()).save(any(Asignatura.class));
     }
+
+
+    @Test
+    void consultarAsignaturas_deberiaDevolverAsignaturasConVigenciaDelPlan() {
+        PlanEstudio plan = new PlanEstudio();
+        plan.setIdPlan(1);
+        plan.setVigenciaInicio(LocalDate.of(2026, 1, 1));
+        plan.setVigenciaFin(LocalDate.of(2030, 12, 31));
+
+        Nivel nivel = new Nivel();
+        nivel.setIdNivel(2);
+        nivel.setIdPlan(1);
+
+        Asignatura asignatura = new Asignatura();
+        asignatura.setCodigo("MAT-101");
+        asignatura.setNombre("Matemáticas");
+        asignatura.setCargaHoraria(120);
+
+        when(planRepository.findById(1)).thenReturn(Optional.of(plan));
+        when(nivelRepository.findById(2)).thenReturn(Optional.of(nivel));
+        when(asignaturaRepository.buscarPorPlanYNivel(1, 2))
+                .thenReturn(List.of(asignatura));
+
+        List<AsignaturaConsultaResponse> resultado =
+                service.consultarAsignaturas(1, 2);
+
+        assertEquals(1, resultado.size());
+        assertEquals("MAT-101", resultado.get(0).codigo());
+        assertEquals("Matemáticas", resultado.get(0).nombre());
+        assertEquals(120, resultado.get(0).cargaHoraria());
+        assertEquals(LocalDate.of(2026, 1, 1),
+                resultado.get(0).vigenciaInicio());
+        assertEquals(LocalDate.of(2030, 12, 31),
+                resultado.get(0).vigenciaFin());
+
+        verify(asignaturaRepository).buscarPorPlanYNivel(1, 2);
+    }
+
+    @Test
+    void consultarAsignaturas_deberiaRechazarPlanInexistente() {
+        when(planRepository.findById(99)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.consultarAsignaturas(99, 2));
+
+        verify(nivelRepository, never()).findById(any());
+        verify(asignaturaRepository, never()).buscarPorPlanYNivel(any(), any());
+    }
+
+    @Test
+    void consultarAsignaturas_deberiaRechazarNivelInexistente() {
+        PlanEstudio plan = new PlanEstudio();
+        plan.setIdPlan(1);
+
+        when(planRepository.findById(1)).thenReturn(Optional.of(plan));
+        when(nivelRepository.findById(99)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.consultarAsignaturas(1, 99));
+
+        verify(asignaturaRepository, never()).buscarPorPlanYNivel(any(), any());
+    }
+
+    @Test
+    void consultarAsignaturas_deberiaRechazarNivelDeOtroPlan() {
+        PlanEstudio plan = new PlanEstudio();
+        plan.setIdPlan(1);
+
+        Nivel nivel = new Nivel();
+        nivel.setIdNivel(2);
+        nivel.setIdPlan(3);
+
+        when(planRepository.findById(1)).thenReturn(Optional.of(plan));
+        when(nivelRepository.findById(2)).thenReturn(Optional.of(nivel));
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.consultarAsignaturas(1, 2));
+
+        verify(asignaturaRepository, never()).buscarPorPlanYNivel(any(), any());
+    }
+
+    @Test
+    void consultarAsignaturas_deberiaDevolverListaVaciaCuandoNoHayAsignaturas() {
+        PlanEstudio plan = new PlanEstudio();
+        plan.setIdPlan(1);
+        plan.setVigenciaInicio(LocalDate.of(2026, 1, 1));
+        plan.setVigenciaFin(LocalDate.of(2030, 12, 31));
+
+        Nivel nivel = new Nivel();
+        nivel.setIdNivel(2);
+        nivel.setIdPlan(1);
+
+        when(planRepository.findById(1)).thenReturn(Optional.of(plan));
+        when(nivelRepository.findById(2)).thenReturn(Optional.of(nivel));
+        when(asignaturaRepository.buscarPorPlanYNivel(1, 2))
+                .thenReturn(List.of());
+
+        List<AsignaturaConsultaResponse> resultado =
+                service.consultarAsignaturas(1, 2);
+
+        assertTrue(resultado.isEmpty());
+    }
+
 }
