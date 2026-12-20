@@ -309,6 +309,126 @@ public class OfertaAcademicaService {
         return false;
     }
 
+    private boolean hayConflictoDocenteEnSesion(
+            Integer idGrupo,
+            Sesion nueva) {
+
+        List<AsignacionDocente> asignacionesGrupo =
+                asignacionDocenteRepository.findByIdGrupo(idGrupo);
+
+        for (AsignacionDocente asignacion : asignacionesGrupo) {
+
+            List<AsignacionDocente> asignacionesDocente =
+                    asignacionDocenteRepository.findByIdDocente(
+                            asignacion.getIdDocente());
+
+            for (AsignacionDocente existente : asignacionesDocente) {
+
+                List<Sesion> sesionesExistentes =
+                        sesionRepository.findByIdGrupo(
+                                existente.getIdGrupo());
+
+                for (Sesion anterior : sesionesExistentes) {
+
+                    LocalDate desde = nueva.getFechaInicio();
+
+                    if (desde.isBefore(anterior.getFechaInicio())) {
+                        desde = anterior.getFechaInicio();
+                    }
+
+                    if (desde.isBefore(existente.getVigenciaInicio())) {
+                        desde = existente.getVigenciaInicio();
+                    }
+
+                    if (desde.isBefore(asignacion.getVigenciaInicio())) {
+                        desde = asignacion.getVigenciaInicio();
+                    }
+
+                    LocalDate hasta = nueva.getFechaFin();
+
+                    if (hasta.isAfter(anterior.getFechaFin())) {
+                        hasta = anterior.getFechaFin();
+                    }
+
+                    if (hasta.isAfter(existente.getVigenciaFin())) {
+                        hasta = existente.getVigenciaFin();
+                    }
+
+                    if (hasta.isAfter(asignacion.getVigenciaFin())) {
+                        hasta = asignacion.getVigenciaFin();
+                    }
+
+                    if (!desde.isAfter(hasta)
+                            && sesionesCoinciden(nueva, anterior, desde, hasta)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private boolean hayConflictoEspacio(Sesion nueva) {
+
+        if (nueva.getIdEspacio() == null) {
+            return false;
+        }
+
+        List<Sesion> sesionesExistentes =
+                sesionRepository.findByIdEspacio(nueva.getIdEspacio());
+
+        for (Sesion anterior : sesionesExistentes) {
+
+            LocalDate desde = nueva.getFechaInicio();
+
+            if (desde.isBefore(anterior.getFechaInicio())) {
+                desde = anterior.getFechaInicio();
+            }
+
+            LocalDate hasta = nueva.getFechaFin();
+
+            if (hasta.isAfter(anterior.getFechaFin())) {
+                hasta = anterior.getFechaFin();
+            }
+
+            if (!desde.isAfter(hasta)
+                    && sesionesCoinciden(nueva, anterior, desde, hasta)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean sesionesCoinciden(
+            Sesion nueva,
+            Sesion anterior,
+            LocalDate desde,
+            LocalDate hasta) {
+
+        if (!nueva.getDiaSemana().equals(anterior.getDiaSemana())) {
+            return false;
+        }
+
+        if (!nueva.getHoraInicio().isBefore(anterior.getHoraFin())
+                || !nueva.getHoraFin().isAfter(anterior.getHoraInicio())) {
+            return false;
+        }
+
+        int diaSemana = nueva.getDiaSemana();
+
+        int diasHastaCoincidencia = Math.floorMod(
+                diaSemana - desde.getDayOfWeek().getValue(),
+                7
+        );
+
+        LocalDate primeraCoincidencia =
+                desde.plusDays(diasHastaCoincidencia);
+
+        return !primeraCoincidencia.isAfter(hasta);
+    }
+
     @Transactional
     public Sesion registrarSesion(CrearSesionRequest request) {
 
@@ -362,7 +482,18 @@ public class OfertaAcademicaService {
         sesion.setHoraFin(request.horaFin());
         sesion.setPresencial(request.presencial());
 
+        if (hayConflictoDocenteEnSesion(grupo.getIdGrupo(), sesion)) {
+            throw new BusinessRuleException(
+                    "Un docente del grupo ya tiene otra sesión con conflicto de horario");
+        }
+
+        if (hayConflictoEspacio(sesion)) {
+            throw new BusinessRuleException(
+                    "El espacio ya está ocupado por otra sesión en ese horario");
+        }
+
         return sesionRepository.save(sesion);
+
     }
 
     public List<AsignaturaConsultaResponse> consultarAsignaturas(

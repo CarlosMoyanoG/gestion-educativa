@@ -15,4 +15,6 @@ public interface AsignacionDocenteRepository
             java.time.LocalDate vigenciaInicio);
 
     List<AsignacionDocente> findByIdDocente(String idDocente);
+
+    List<AsignacionDocente> findByIdGrupo(Integer idGrupo);
 }

@@ -9,4 +9,6 @@ import java.util.List;
 public interface SesionRepository extends JpaRepository<Sesion, Integer> {
 
     List<Sesion> findByIdGrupo(Integer idGrupo);
+
+    List<Sesion> findByIdEspacio(Integer idEspacio);
 }

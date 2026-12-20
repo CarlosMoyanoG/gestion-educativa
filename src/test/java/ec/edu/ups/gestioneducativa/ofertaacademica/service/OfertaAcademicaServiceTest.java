@@ -849,5 +849,109 @@ class OfertaAcademicaServiceTest {
 
         verify(sesionRepository, never()).save(any(Sesion.class));
     }
+
+
+    @Test
+    void registrarSesion_deberiaRechazarConflictoDeDocente() {
+        CrearSesionRequest request = new CrearSesionRequest(
+                1,
+                null,
+                (short) 1,
+                LocalDate.of(2026, 3, 1),
+                LocalDate.of(2026, 7, 31),
+                LocalTime.of(8, 0),
+                LocalTime.of(10, 0),
+                false
+        );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setCupo(30);
+
+        AsignacionDocente asignacionNueva = new AsignacionDocente();
+        asignacionNueva.setIdGrupo(1);
+        asignacionNueva.setIdDocente("DOC-1");
+        asignacionNueva.setVigenciaInicio(LocalDate.of(2026, 3, 1));
+        asignacionNueva.setVigenciaFin(LocalDate.of(2026, 7, 31));
+
+        AsignacionDocente asignacionExistente = new AsignacionDocente();
+        asignacionExistente.setIdGrupo(2);
+        asignacionExistente.setIdDocente("DOC-1");
+        asignacionExistente.setVigenciaInicio(LocalDate.of(2026, 3, 1));
+        asignacionExistente.setVigenciaFin(LocalDate.of(2026, 7, 31));
+
+        Sesion sesionExistente = new Sesion();
+        sesionExistente.setDiaSemana((short) 1);
+        sesionExistente.setFechaInicio(LocalDate.of(2026, 3, 1));
+        sesionExistente.setFechaFin(LocalDate.of(2026, 7, 31));
+        sesionExistente.setHoraInicio(LocalTime.of(9, 0));
+        sesionExistente.setHoraFin(LocalTime.of(11, 0));
+
+        when(grupoRepository.findById(1))
+                .thenReturn(Optional.of(grupo));
+        when(asignacionDocenteRepository.findByIdGrupo(1))
+                .thenReturn(List.of(asignacionNueva));
+        when(asignacionDocenteRepository.findByIdDocente("DOC-1"))
+                .thenReturn(List.of(asignacionNueva, asignacionExistente));
+        when(sesionRepository.findByIdGrupo(1))
+                .thenReturn(List.of());
+        when(sesionRepository.findByIdGrupo(2))
+                .thenReturn(List.of(sesionExistente));
+
+        assertThrows(
+                BusinessRuleException.class,
+                () -> service.registrarSesion(request)
+        );
+
+        verify(sesionRepository, never()).save(any(Sesion.class));
+    }
+
+    @Test
+    void registrarSesion_deberiaRechazarConflictoDeEspacio() {
+        CrearSesionRequest request = new CrearSesionRequest(
+                1,
+                10,
+                (short) 1,
+                LocalDate.of(2026, 3, 1),
+                LocalDate.of(2026, 7, 31),
+                LocalTime.of(8, 0),
+                LocalTime.of(10, 0),
+                true
+        );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setCupo(30);
+
+        Espacio espacio = new Espacio();
+        espacio.setIdEspacio(10);
+        espacio.setCapacidad(40);
+        espacio.setActivo(true);
+
+        Sesion sesionExistente = new Sesion();
+        sesionExistente.setIdEspacio(10);
+        sesionExistente.setDiaSemana((short) 1);
+        sesionExistente.setFechaInicio(LocalDate.of(2026, 3, 1));
+        sesionExistente.setFechaFin(LocalDate.of(2026, 7, 31));
+        sesionExistente.setHoraInicio(LocalTime.of(9, 0));
+        sesionExistente.setHoraFin(LocalTime.of(11, 0));
+
+        when(grupoRepository.findById(1))
+                .thenReturn(Optional.of(grupo));
+        when(espacioRepository.findById(10))
+                .thenReturn(Optional.of(espacio));
+        when(asignacionDocenteRepository.findByIdGrupo(1))
+                .thenReturn(List.of());
+        when(sesionRepository.findByIdEspacio(10))
+                .thenReturn(List.of(sesionExistente));
+
+        assertThrows(
+                BusinessRuleException.class,
+                () -> service.registrarSesion(request)
+        );
+
+        verify(sesionRepository, never()).save(any(Sesion.class));
+    }
+
 }
 
