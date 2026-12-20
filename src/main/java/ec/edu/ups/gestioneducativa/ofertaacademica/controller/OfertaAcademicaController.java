@@ -1,15 +1,17 @@
-
 package ec.edu.ups.gestioneducativa.ofertaacademica.controller;
 
 import ec.edu.ups.gestioneducativa.common.contract.SeguridadContract;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaConsultaResponse;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaResponse;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignaturaRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearGrupoRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearNivelRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearPlanEstudioRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.GrupoResponse;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.NivelResponse;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.PlanEstudioResponse;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Asignatura;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Grupo;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Nivel;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.PlanEstudio;
 import ec.edu.ups.gestioneducativa.ofertaacademica.service.OfertaAcademicaService;
@@ -90,6 +92,29 @@ public class OfertaAcademicaController {
                 asignatura.getCodigo(),
                 asignatura.getNombre(),
                 asignatura.getCargaHoraria()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/grupos")
+    public ResponseEntity<GrupoResponse> registrarGrupo(
+            @Valid @RequestBody CrearGrupoRequest request) {
+
+        if (!seguridad.autorizado("ofertaacademica", "crear")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Grupo grupo = service.registrarGrupo(request);
+
+        GrupoResponse response = new GrupoResponse(
+                grupo.getIdGrupo(),
+                grupo.getIdAsignatura(),
+                grupo.getIdPeriodo(),
+                grupo.getCodigo(),
+                grupo.getModalidad(),
+                grupo.getCupo(),
+                grupo.getCuposDisponibles()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

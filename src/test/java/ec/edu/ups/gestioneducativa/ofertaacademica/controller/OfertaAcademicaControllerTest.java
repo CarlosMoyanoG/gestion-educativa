@@ -1,4 +1,4 @@
-package ec.edu.ups.gestioneducativa.ofertaacademica.controller;
+﻿package ec.edu.ups.gestioneducativa.ofertaacademica.controller;
 
 import ec.edu.ups.gestioneducativa.common.contract.SeguridadContract;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignaturaRequest;
@@ -8,6 +8,8 @@ import ec.edu.ups.gestioneducativa.ofertaacademica.model.Asignatura;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Nivel;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.PlanEstudio;
 import ec.edu.ups.gestioneducativa.ofertaacademica.service.OfertaAcademicaService;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearGrupoRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Grupo;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -129,7 +131,7 @@ class OfertaAcademicaControllerTest {
         Asignatura asignatura = new Asignatura();
         asignatura.setIdNivel(1);
         asignatura.setCodigo("MAT-101");
-        asignatura.setNombre("Matemáticas");
+        asignatura.setNombre("MatemÃ¡ticas");
         asignatura.setCargaHoraria(120);
 
         when(service.registrarAsignatura(any(CrearAsignaturaRequest.class)))
@@ -141,7 +143,7 @@ class OfertaAcademicaControllerTest {
                                 {
                                   "idNivel": 1,
                                   "codigo": "MAT-101",
-                                  "nombre": "Matemáticas",
+                                  "nombre": "MatemÃ¡ticas",
                                   "cargaHoraria": 120
                                 }
                                 """))
@@ -160,7 +162,7 @@ class OfertaAcademicaControllerTest {
                                 {
                                   "idNivel": 1,
                                   "codigo": "MAT-101",
-                                  "nombre": "Matemáticas",
+                                  "nombre": "MatemÃ¡ticas",
                                   "cargaHoraria": 120
                                 }
                                 """))
@@ -176,7 +178,7 @@ class OfertaAcademicaControllerTest {
 
         AsignaturaConsultaResponse asignatura = new AsignaturaConsultaResponse(
                 "MAT-101",
-                "Matemáticas",
+                "MatemÃ¡ticas",
                 120,
                 LocalDate.of(2026, 1, 1),
                 LocalDate.of(2030, 12, 31)
@@ -189,7 +191,7 @@ class OfertaAcademicaControllerTest {
                         "/api/v1/oferta-academica/planes/1/niveles/2/asignaturas"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].codigo").value("MAT-101"))
-                .andExpect(jsonPath("$[0].nombre").value("Matemáticas"))
+                .andExpect(jsonPath("$[0].nombre").value("MatemÃ¡ticas"))
                 .andExpect(jsonPath("$[0].cargaHoraria").value(120))
                 .andExpect(jsonPath("$[0].vigenciaInicio").value("2026-01-01"))
                 .andExpect(jsonPath("$[0].vigenciaFin").value("2030-12-31"));
@@ -206,4 +208,61 @@ class OfertaAcademicaControllerTest {
         verify(service, never()).consultarAsignaturas(1, 2);
     }
 
+
+    @Test
+    void registrarGrupo_deberiaRetornar201CuandoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(true);
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setIdAsignatura(2);
+        grupo.setIdPeriodo(3);
+        grupo.setCodigo("A");
+        grupo.setModalidad("PRESENCIAL");
+        grupo.setCupo(30);
+        grupo.setCuposDisponibles(30);
+
+        when(service.registrarGrupo(any(CrearGrupoRequest.class))).thenReturn(grupo);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/grupos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idAsignatura": 2,
+                                  "idPeriodo": 3,
+                                  "codigo": "A",
+                                  "modalidad": "PRESENCIAL",
+                                  "cupo": 30
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.idGrupo").value(1))
+                .andExpect(jsonPath("$.idAsignatura").value(2))
+                .andExpect(jsonPath("$.idPeriodo").value(3))
+                .andExpect(jsonPath("$.codigo").value("A"))
+                .andExpect(jsonPath("$.modalidad").value("PRESENCIAL"))
+                .andExpect(jsonPath("$.cupo").value(30))
+                .andExpect(jsonPath("$.cuposDisponibles").value(30));
+    }
+
+    @Test
+    void registrarGrupo_deberiaRetornar403CuandoNoEstaAutorizado() throws Exception {
+        when(seguridad.autorizado("ofertaacademica", "crear")).thenReturn(false);
+
+        mockMvc.perform(post("/api/v1/oferta-academica/grupos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idAsignatura": 2,
+                                  "idPeriodo": 3,
+                                  "codigo": "A",
+                                  "modalidad": "PRESENCIAL",
+                                  "cupo": 30
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+
+        verify(service, never()).registrarGrupo(any(CrearGrupoRequest.class));
+    }
 }
+

@@ -1,4 +1,4 @@
-package ec.edu.ups.gestioneducativa.ofertaacademica.service;
+﻿package ec.edu.ups.gestioneducativa.ofertaacademica.service;
 
 import ec.edu.ups.gestioneducativa.common.exception.BusinessRuleException;
 import ec.edu.ups.gestioneducativa.common.exception.ConflictException;
@@ -20,6 +20,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaConsultaResponse;
 import java.util.List;
 import java.util.Optional;
+import ec.edu.ups.gestioneducativa.configuracion.repository.PeriodoLectivoRepository;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearGrupoRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Grupo;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.ModalidadGrupo;
+import ec.edu.ups.gestioneducativa.ofertaacademica.repository.GrupoRepository;
 
 import java.time.LocalDate;
 
@@ -39,6 +44,12 @@ class OfertaAcademicaServiceTest {
     @Mock
     private AsignaturaRepository asignaturaRepository;
 
+    @Mock
+    private GrupoRepository grupoRepository;
+
+    @Mock
+    private PeriodoLectivoRepository periodoRepository;
+    
     @InjectMocks
     private OfertaAcademicaService service;
 
@@ -153,7 +164,7 @@ class OfertaAcademicaServiceTest {
         CrearAsignaturaRequest request = new CrearAsignaturaRequest(
                 1,
                 "MAT-101",
-                "Matemáticas",
+                "MatemÃ¡ticas",
                 120
         );
 
@@ -166,7 +177,7 @@ class OfertaAcademicaServiceTest {
 
         assertEquals(1, resultado.getIdNivel());
         assertEquals("MAT-101", resultado.getCodigo());
-        assertEquals("Matemáticas", resultado.getNombre());
+        assertEquals("MatemÃ¡ticas", resultado.getNombre());
         assertEquals(120, resultado.getCargaHoraria());
         verify(asignaturaRepository).save(any(Asignatura.class));
     }
@@ -176,7 +187,7 @@ class OfertaAcademicaServiceTest {
         CrearAsignaturaRequest request = new CrearAsignaturaRequest(
                 99,
                 "MAT-101",
-                "Matemáticas",
+                "MatemÃ¡ticas",
                 120
         );
 
@@ -193,7 +204,7 @@ class OfertaAcademicaServiceTest {
         CrearAsignaturaRequest request = new CrearAsignaturaRequest(
                 1,
                 "MAT-101",
-                "Matemáticas",
+                "MatemÃ¡ticas",
                 120
         );
 
@@ -220,7 +231,7 @@ class OfertaAcademicaServiceTest {
 
         Asignatura asignatura = new Asignatura();
         asignatura.setCodigo("MAT-101");
-        asignatura.setNombre("Matemáticas");
+        asignatura.setNombre("MatemÃ¡ticas");
         asignatura.setCargaHoraria(120);
 
         when(planRepository.findById(1)).thenReturn(Optional.of(plan));
@@ -233,7 +244,7 @@ class OfertaAcademicaServiceTest {
 
         assertEquals(1, resultado.size());
         assertEquals("MAT-101", resultado.get(0).codigo());
-        assertEquals("Matemáticas", resultado.get(0).nombre());
+        assertEquals("MatemÃ¡ticas", resultado.get(0).nombre());
         assertEquals(120, resultado.get(0).cargaHoraria());
         assertEquals(LocalDate.of(2026, 1, 1),
                 resultado.get(0).vigenciaInicio());
@@ -308,4 +319,93 @@ class OfertaAcademicaServiceTest {
         assertTrue(resultado.isEmpty());
     }
 
+
+    @Test
+    void registrarGrupo_deberiaGuardarGrupoValido() {
+        CrearGrupoRequest request = new CrearGrupoRequest(
+                1,
+                2,
+                " A ",
+                ModalidadGrupo.PRESENCIAL,
+                30
+        );
+
+        when(asignaturaRepository.existsById(1)).thenReturn(true);
+        when(periodoRepository.existsById(2)).thenReturn(true);
+        when(grupoRepository.existsByIdAsignaturaAndIdPeriodoAndCodigo(1, 2, "A"))
+                .thenReturn(false);
+        when(grupoRepository.save(any(Grupo.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Grupo resultado = service.registrarGrupo(request);
+
+        assertEquals(1, resultado.getIdAsignatura());
+        assertEquals(2, resultado.getIdPeriodo());
+        assertEquals("A", resultado.getCodigo());
+        assertEquals("PRESENCIAL", resultado.getModalidad());
+        assertEquals(30, resultado.getCupo());
+        assertEquals(30, resultado.getCuposDisponibles());
+
+        verify(grupoRepository).save(any(Grupo.class));
+    }
+
+    @Test
+    void registrarGrupo_deberiaRechazarAsignaturaInexistente() {
+        CrearGrupoRequest request = new CrearGrupoRequest(
+                99,
+                2,
+                "A",
+                ModalidadGrupo.PRESENCIAL,
+                30
+        );
+
+        when(asignaturaRepository.existsById(99)).thenReturn(false);
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.registrarGrupo(request));
+
+        verify(periodoRepository, never()).existsById(any());
+        verify(grupoRepository, never()).save(any(Grupo.class));
+    }
+
+    @Test
+    void registrarGrupo_deberiaRechazarPeriodoInexistente() {
+        CrearGrupoRequest request = new CrearGrupoRequest(
+                1,
+                99,
+                "A",
+                ModalidadGrupo.VIRTUAL,
+                25
+        );
+
+        when(asignaturaRepository.existsById(1)).thenReturn(true);
+        when(periodoRepository.existsById(99)).thenReturn(false);
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.registrarGrupo(request));
+
+        verify(grupoRepository, never()).save(any(Grupo.class));
+    }
+
+    @Test
+    void registrarGrupo_deberiaRechazarCombinacionDuplicada() {
+        CrearGrupoRequest request = new CrearGrupoRequest(
+                1,
+                2,
+                "A",
+                ModalidadGrupo.HIBRIDA,
+                30
+        );
+
+        when(asignaturaRepository.existsById(1)).thenReturn(true);
+        when(periodoRepository.existsById(2)).thenReturn(true);
+        when(grupoRepository.existsByIdAsignaturaAndIdPeriodoAndCodigo(1, 2, "A"))
+                .thenReturn(true);
+
+        assertThrows(ConflictException.class,
+                () -> service.registrarGrupo(request));
+
+        verify(grupoRepository, never()).save(any(Grupo.class));
+    }
 }
+

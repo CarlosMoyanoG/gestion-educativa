@@ -3,14 +3,18 @@ package ec.edu.ups.gestioneducativa.ofertaacademica.service;
 import ec.edu.ups.gestioneducativa.common.exception.BusinessRuleException;
 import ec.edu.ups.gestioneducativa.common.exception.ConflictException;
 import ec.edu.ups.gestioneducativa.common.exception.ResourceNotFoundException;
+import ec.edu.ups.gestioneducativa.configuracion.repository.PeriodoLectivoRepository;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.AsignaturaConsultaResponse;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignaturaRequest;
+import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearGrupoRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearNivelRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearPlanEstudioRequest;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Asignatura;
+import ec.edu.ups.gestioneducativa.ofertaacademica.model.Grupo;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Nivel;
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.PlanEstudio;
 import ec.edu.ups.gestioneducativa.ofertaacademica.repository.AsignaturaRepository;
+import ec.edu.ups.gestioneducativa.ofertaacademica.repository.GrupoRepository;
 import ec.edu.ups.gestioneducativa.ofertaacademica.repository.NivelRepository;
 import ec.edu.ups.gestioneducativa.ofertaacademica.repository.PlanEstudioRepository;
 import java.util.List;
@@ -24,14 +28,20 @@ public class OfertaAcademicaService {
     private final PlanEstudioRepository planRepository;
     private final NivelRepository nivelRepository;
     private final AsignaturaRepository asignaturaRepository;
+    private final GrupoRepository grupoRepository;
+    private final PeriodoLectivoRepository periodoRepository;
 
     public OfertaAcademicaService(
             PlanEstudioRepository planRepository,
             NivelRepository nivelRepository,
-            AsignaturaRepository asignaturaRepository) {
+            AsignaturaRepository asignaturaRepository,
+            GrupoRepository grupoRepository,
+            PeriodoLectivoRepository periodoRepository) {
         this.planRepository = planRepository;
         this.nivelRepository = nivelRepository;
         this.asignaturaRepository = asignaturaRepository;
+        this.grupoRepository = grupoRepository;
+        this.periodoRepository = periodoRepository;
     }
 
     @Transactional
@@ -97,6 +107,40 @@ public class OfertaAcademicaService {
         asignatura.setCargaHoraria(request.cargaHoraria());
 
         return asignaturaRepository.save(asignatura);
+    }
+
+    @Transactional
+    public Grupo registrarGrupo(CrearGrupoRequest request) {
+
+        if (!asignaturaRepository.existsById(request.idAsignatura())) {
+            throw new ResourceNotFoundException(
+                    "No existe la asignatura indicada");
+        }
+
+        if (!periodoRepository.existsById(request.idPeriodo())) {
+            throw new ResourceNotFoundException(
+                    "No existe el período lectivo indicado");
+        }
+
+        String codigo = request.codigo().trim();
+
+        if (grupoRepository.existsByIdAsignaturaAndIdPeriodoAndCodigo(
+                request.idAsignatura(),
+                request.idPeriodo(),
+                codigo)) {
+            throw new ConflictException(
+                    "Ya existe un grupo con esa asignatura, período y código");
+        }
+
+        Grupo grupo = new Grupo();
+        grupo.setIdAsignatura(request.idAsignatura());
+        grupo.setIdPeriodo(request.idPeriodo());
+        grupo.setCodigo(codigo);
+        grupo.setModalidad(request.modalidad().name());
+        grupo.setCupo(request.cupo());
+        grupo.setCuposDisponibles(request.cupo());
+
+        return grupoRepository.save(grupo);
     }
 
     public List<AsignaturaConsultaResponse> consultarAsignaturas(
