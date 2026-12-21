@@ -1,16 +1,18 @@
 # Matriz de verificación de requisitos no funcionales
 
-Los objetivos siguen pendientes hasta que exista evidencia medible. Los responsables indicados son principales; los demás módulos aportan pruebas de sus flujos.
+Los responsables y criterios se conservan; estado actual y evidencia al 20-12-2026 se reflejan aquí y en la matriz de trazabilidad.
 
-| ID | Responsable principal | Evidencia requerida | Estado |
+## Requisitos no funcionales
+
+| RNF | Responsable | Estado | Evidencia/pendiente |
 |---|---|---|---|
-| RNF-01 | Pedro | Pruebas de acceso/roles, expiración a 15 min e integración API con Carlos. | Pendiente |
-| RNF-02 | Pedro | Registros de actor, fecha, operación y recurso dentro de cada transacción. | Pendiente |
-| RNF-03 | Juan | Prueba reproducible: 1.000 consultas, 100 concurrentes, 10.000 estudiantes; demostrar p95 ≤3 s. | Pendiente, sin mediciones |
-| RNF-04 | Carlos | Respaldo diario, restauración aislada, evidencia de RPO 24 h/RTO 8 h y calendario trimestral. | Pendiente |
-| RNF-05 | Pedro | TLS para credenciales/datos personales y verificación de hash con sal; Carlos integra consumidor externo. | Pendiente |
-| RNF-06 | Pedro | Pruebas de autorización con identidad propia y ajena para datos personales/notas. | Pendiente |
-| RNF-07 | Pedro | Contrato ProblemDetail común; cada módulo prueba errores de sus campos y ausencia de persistencia inválida. | Pendiente |
-| RNF-08 | Mateo | PDF de Libro Diario, récord, horario (Juan apoya) y comprobantes con fecha/filtros/paginación. | Pendiente |
+| RNF-01 | Pedro | Parcial | `SeguridadIntegrationTest`; falta prueba cronometrada de 15 minutos. |
+| RNF-02 | Pedro | Parcial | Auditoría probada en algunos módulos; revisar todas las escrituras. |
+| RNF-03 | Juan | Pendiente | No hay medición 1.000/100/p95 ≤3 s. |
+| RNF-04 | Carlos | Pendiente | No se observó restauración/RPO/RTO. |
+| RNF-05 | Pedro | Parcial | Hash/encoder presente; TLS depende de despliegue seguro. |
+| RNF-06 | Pedro | Parcial | Autorización de usuario probada; ampliar identidad propia/ajena por módulo. |
+| RNF-07 | Pedro | Parcial | `GlobalExceptionHandlerTest`; cobertura por campo incompleta. |
+| RNF-08 | Mateo | Parcial | Pruebas PDF/rutas OpenAPI; revisión visual de cuatro reportes pendiente. |
 
-La restauración trimestral es una actividad futura; no se afirma que haya ocurrido durante esta preparación.
+No se declara Completo ningún requisito: faltan al menos un flujo o evidencia de aceptación integral para cada uno.

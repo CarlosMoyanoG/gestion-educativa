@@ -1,0 +1,591 @@
+# Integración, corrección y preparación de la entrega final T02.03 — Grupo 11
+
+Actúa como ingeniero de software sénior responsable de la integración, estabilización, corrección y preparación final del Sistema de Gestión Educativa.
+
+Los cuatro integrantes han publicado sus contribuciones. El plazo de desarrollo individual ha terminado y ahora debes encargarte de integrar todo el sistema, solucionar la mayor cantidad posible de problemas y preparar la aplicación para su entrega académica en el AVAC.
+
+## 1. Objetivo principal
+
+El objetivo prioritario es maximizar la calificación obtenida en la rúbrica T02.03.
+
+Tienes autorización para modificar, corregir, completar y adaptar el código de cualquiera de los cuatro integrantes, independientemente de quién desarrolló originalmente cada módulo.
+
+Ya no estás limitado a los requerimientos asignados a Carlos.
+
+No esperes nuevas correcciones de los compañeros. Resuelve de forma autónoma todos los problemas que razonablemente puedas solucionar.
+
+Si algún requerimiento no puede completarse, conserva su implementación existente, documenta la limitación y continúa con los demás.
+
+No suspendas toda la entrega por una funcionalidad incompleta.
+
+## 2. Información del proyecto
+
+Repositorio:
+
+https://github.com/CarlosMoyanoG/gestion-educativa
+
+Grupo 11:
+
+- Pedro González.
+- Carlos Moyano.
+- Juan Rodríguez.
+- Mateo Orellana.
+
+Ramas que deben integrarse:
+
+| Rama | Responsable | Pull Request |
+|---|---|---|
+| `main` | Base del proyecto | — |
+| `feature/carlos` | Carlos | Sin PR confirmado |
+| `feature/pedro` | Pedro | #7 |
+| `feature/juan-periodos` | Juan | #8 |
+| `feature/mateo` | Mateo | #6 |
+
+Estado conocido según GitHub:
+
+- PR #7 de Pedro: una verificación fallida.
+- PR #8 de Juan: una verificación fallida.
+- PR #6 de Mateo: dos verificaciones satisfactorias.
+- Carlos desarrolló sus nueve requerimientos y obtuvo 87 pruebas satisfactorias antes de la integración.
+
+Verifica el estado actualizado de cada rama y Pull Request.
+
+Tecnologías actuales:
+
+- Java 21.
+- Spring Boot.
+- Maven.
+- PostgreSQL.
+- Docker.
+- Flyway.
+- JPA.
+- Swagger/OpenAPI.
+
+## 3. Revisión inicial de documentación
+
+Antes de realizar cambios, revisa:
+
+- Rúbrica oficial T02.03.
+- SRS consolidada.
+- SDD consolidado.
+- Backlog.
+- Distribución de responsabilidades.
+- Contratos entre módulos.
+- Estrategia transaccional.
+- Migraciones.
+- Documentación funcional.
+- Pruebas existentes.
+- Registros de utilización de IA.
+
+Utiliza los requisitos originales como fuente principal para determinar qué funcionalidades faltan o requieren corrección.
+
+No cambies los requisitos originales para aparentar un mayor cumplimiento.
+
+## 4. Descarga e integración de todas las contribuciones
+
+En esta intervención autorizo expresamente la descarga de cambios de GitHub y la preparación de fusiones locales.
+
+Ejecuta las verificaciones correspondientes:
+
+```powershell
+git status
+git branch -vv
+git remote -v
+git fetch --all
+git branch -a
+git log --all --oneline --graph --decorate
+```
+
+Comprueba que no existan cambios locales sin guardar.
+
+Identifica cualquier commit de Carlos que todavía no se encuentre publicado en GitHub y asegúrate de conservarlo.
+
+Crea una rama local de integración:
+
+`integration/entrega-t02-03`
+
+Utiliza la versión actual de `origin/main` como base.
+
+Integra las contribuciones de:
+
+1. Carlos.
+2. Pedro.
+3. Juan.
+4. Mateo.
+
+Puedes modificar el orden de integración si las dependencias técnicas lo justifican.
+
+No necesitas esperar a que los Pull Requests sean aprobados o fusionados remotamente, puesto que puedes incorporar localmente sus ramas.
+
+Conserva todos los commits pertinentes y la autoría original de los integrantes.
+
+Resuelve los conflictos considerando la intención funcional de cada cambio. No selecciones indiscriminadamente una versión sobre otra.
+
+Revisa especialmente los archivos compartidos:
+
+- README.
+- Backlog.
+- Contratos.
+- Configuraciones.
+- Entidades.
+- Migraciones.
+- Pruebas.
+- Documentación funcional.
+
+Puedes utilizar `git merge --no-commit --no-ff` para preparar las fusiones locales.
+
+Cuando necesites un commit para completar una fusión y continuar con la siguiente rama, proporciona el comando exacto que Carlos debe ejecutar. No realices el commit automáticamente.
+
+## 5. Diagnóstico y reparación de los módulos
+
+Investiga las verificaciones fallidas de los Pull Requests #7 y #8 mediante los registros disponibles de GitHub Actions o reproduciendo localmente sus errores.
+
+Corrige todos los problemas técnicamente abordables, incluyendo:
+
+- Errores de compilación.
+- Dependencias incompatibles.
+- Importaciones incorrectas.
+- Beans duplicados o ausentes.
+- Problemas de inyección de dependencias.
+- Contratos incompatibles.
+- Entidades incorrectas.
+- Repositorios defectuosos.
+- Errores de consultas.
+- Conflictos de endpoints.
+- Errores de validación.
+- Problemas de autenticación.
+- Errores de autorización.
+- Fallos de persistencia.
+- Problemas de transacciones.
+- Migraciones incompatibles.
+- Errores en pruebas automatizadas.
+- Configuraciones incorrectas.
+- Funcionalidades incompletas.
+
+No te limites a corregir la compilación. Revisa también el funcionamiento real de los servicios y las reglas de negocio.
+
+Si detectas un requerimiento incompleto que pueda implementarse con un esfuerzo razonable, complétalo utilizando la arquitectura y los contratos existentes.
+
+No solicites autorización individual por cada corrección local.
+
+Prioriza las correcciones que tengan mayor impacto sobre la rúbrica, la ejecución y las funcionalidades del sistema.
+
+## 6. Verificación de los 34 requerimientos funcionales
+
+Realiza una auditoría de los requerimientos de todos los integrantes.
+
+### Pedro — Seguridad, auditoría y matrículas
+
+Verifica y corrige:
+
+- RF-01 y RF-02.
+- RF-18 a RF-20.
+- Autenticación.
+- Autorización por perfil y módulo.
+- Usuarios activos e inactivos.
+- Auditoría transaccional.
+- Privacidad de datos.
+- Validación de matrículas.
+- Control de cupos.
+- Prevención de matrículas duplicadas.
+- Conflictos de horarios.
+- Concurrencia y rollback.
+
+### Juan — Personas, períodos y oferta académica
+
+Verifica y corrige:
+
+- RF-04.
+- RF-06 a RF-16.
+- RF-33.
+- Períodos lectivos.
+- Estudiantes.
+- Docentes.
+- Planes académicos.
+- Asignaturas.
+- Grupos.
+- Espacios.
+- Sesiones y horarios.
+- Asignaciones docentes.
+- Validaciones y conflictos.
+- Reporte de horarios.
+
+### Carlos — Evaluación, API y contabilidad
+
+Verifica y corrige:
+
+- RF-05.
+- RF-22 a RF-24.
+- RF-26 a RF-30.
+- Configuración de evaluaciones.
+- Calificaciones.
+- Notas finales.
+- Actas.
+- Rectificaciones.
+- API académica.
+- Registro de consultas.
+- Diario de caja.
+- Contabilización automática.
+- Idempotencia.
+- Integridad financiera.
+
+### Mateo — Tesorería, certificados y reportes
+
+Verifica y corrige:
+
+- RF-03.
+- RF-17.
+- RF-21.
+- RF-25.
+- RF-31, RF-32 y RF-34.
+- Plan de cuentas.
+- Rubros educativos.
+- Comprobantes.
+- Certificados.
+- Libro Diario.
+- Récord académico.
+- Resumen de comprobantes.
+- Exportación PDF.
+
+Contrasta esta distribución con el backlog vigente del repositorio.
+
+Revisa igualmente las cinco reglas de negocio, los nueve casos de aceptación y los ocho requisitos no funcionales.
+
+Implementa o completa los pendientes que sean razonablemente abordables.
+
+No introduzcas funcionalidades fuera de la SRS si no aportan al cumplimiento de la tarea.
+
+## 7. Integración real de los contratos
+
+Resuelve prioritariamente las dependencias entre módulos que anteriormente impedían su funcionamiento productivo.
+
+Comprueba:
+
+- `SeguridadContract`.
+- `AuditoriaContract`.
+- Contratos de consumidores externos.
+- Consultas de estudiantes y docentes.
+- Consultas de períodos.
+- Consultas de grupos.
+- Consultas de matrículas.
+- Consultas de calificaciones.
+- Cuentas contables activas.
+- Mapeos contables.
+- Rubros educativos.
+- Emisión y consulta de comprobantes.
+
+Conecta las implementaciones productivas disponibles.
+
+Corrige las incompatibilidades entre productores y consumidores de contratos.
+
+Elimina las respuestas 503 causadas por dependencias no integradas cuando sus implementaciones reales ya estén disponibles.
+
+No utilices mocks, datos simulados ni autorizaciones ficticias en producción para aparentar que una funcionalidad está terminada.
+
+## 8. Migraciones y base de datos
+
+Revisa las migraciones incorporadas por todas las ramas.
+
+Garantiza:
+
+- Ausencia de versiones Flyway duplicadas.
+- Orden correcto de las migraciones.
+- Compatibilidad entre las entidades y PostgreSQL.
+- Integridad de claves y restricciones.
+- Reproducibilidad de la instalación.
+- Consistencia de los datos.
+- Conservación de las reglas de negocio.
+
+No modifiques las migraciones previamente aplicadas V1 a V4.
+
+Si existen nuevas migraciones incompatibles entre las ramas, analiza su historial y prepara una estrategia de integración que respete las bases de datos existentes.
+
+Si es necesario crear una migración adicional para corregir problemas reales, tienes autorización para hacerlo utilizando la siguiente versión disponible y documentando su justificación.
+
+No elimines bases de datos ni volúmenes Docker existentes.
+
+Utiliza una base de datos aislada para comprobar una instalación limpia si es necesario.
+
+## 9. Pruebas completas y corrección iterativa
+
+Verifica que Docker y PostgreSQL estén disponibles.
+
+Ejecuta:
+
+```powershell
+docker compose config
+```
+
+Inicia los servicios necesarios según la configuración del proyecto.
+
+Ejecuta la suite completa:
+
+```powershell
+.\mvnw.cmd --batch-mode --no-transfer-progress clean verify
+```
+
+Analiza los fallos, corrige sus causas y vuelve a ejecutar las pruebas.
+
+Repite el proceso hasta conseguir una compilación satisfactoria y la mayor cantidad posible de pruebas exitosas.
+
+No elimines pruebas válidas, no reduzcas artificialmente sus comprobaciones y no desactives validaciones para obtener BUILD SUCCESS.
+
+Además de las pruebas existentes, agrega las pruebas de integración imprescindibles para comprobar los flujos que involucren módulos de diferentes integrantes.
+
+Prioriza:
+
+1. Autenticación y acceso autorizado.
+2. Registro de catálogos académicos.
+3. Confirmación de matrícula.
+4. Registro, cálculo y publicación de calificaciones.
+5. Cierre de actas y rectificaciones.
+6. Consulta académica externa.
+7. Emisión de comprobantes.
+8. Confirmación de ingresos y egresos.
+9. Contabilización automática.
+10. Reportes y certificados.
+
+Registra los resultados reales de cada ejecución.
+
+## 10. Arranque y Swagger/OpenAPI
+
+Inicia el backend integrado y comprueba que funcione realmente.
+
+Verifica:
+
+- Arranque correcto de Spring Boot.
+- Conexión a PostgreSQL.
+- Ejecución de Flyway.
+- Endpoint de salud.
+- Swagger UI.
+- OpenAPI JSON.
+- Endpoints de los cuatro integrantes.
+- Autenticación desde Swagger.
+- Servicios públicos y protegidos.
+- Validaciones y respuestas HTTP.
+- Consultas y persistencia.
+
+Corrige los endpoints que no estén correctamente documentados mediante Swagger/OpenAPI.
+
+Incluye las configuraciones necesarias para probar las operaciones protegidas según el mecanismo de autenticación implementado.
+
+Prepara datos ficticios de demostración mediante los mecanismos existentes.
+
+Deja una guía breve de demostración indicando qué endpoints probar y en qué orden para evidenciar las funcionalidades principales ante el docente.
+
+No desarrolles un frontend. No es requerido por la tarea.
+
+## 11. Seguridad
+
+Revisa la alerta de GitGuardian detectada en el PR #7.
+
+Comprueba si corresponde realmente a una credencial de pruebas.
+
+Verifica que los archivos de entrega no incluyan:
+
+- Contraseñas reales.
+- Tokens.
+- Claves privadas.
+- Credenciales de producción.
+- Archivos `.env` privados.
+- Información personal real.
+
+Si detectas secretos reales, elimina su exposición del contenido que se entregará e informa qué credenciales requieren revocación o rotación, sin reproducir sus valores.
+
+No desactives los controles de seguridad ni las verificaciones de CI.
+
+## 12. Documentación definitiva
+
+Consolida la documentación de las cuatro ramas.
+
+Deja un README profesional y definitivo que incluya:
+
+- Nombre y descripción del proyecto.
+- Grupo e integrantes.
+- Tecnologías.
+- Arquitectura.
+- Módulos.
+- Requisitos previos.
+- Instalación desde cero.
+- Configuración de Docker y PostgreSQL.
+- Ejecución del backend.
+- Ejecución de pruebas.
+- Acceso a Swagger/OpenAPI.
+- Guía breve de demostración.
+- Documentación técnica.
+- Limitaciones conocidas.
+
+Utiliza rutas, comandos y enlaces reales verificados.
+
+No dejes referencias como:
+
+- `tu_usuario`.
+- `completar aquí`.
+- Instrucciones dirigidas a la IA.
+- Texto de ejemplo sin reemplazar.
+- Funcionalidades declaradas como terminadas que no hayan sido verificadas.
+
+Conserva toda la documentación técnica existente que siga siendo válida.
+
+Actualiza la SRS, el SDD y el backlog únicamente en sus referencias de implementación y estado, sin alterar artificialmente el alcance original.
+
+## 13. Matriz de cumplimiento
+
+Genera una matriz completa de trazabilidad que contenga:
+
+| Requerimiento | Responsable | Estado real | Endpoint o servicio | Evidencia | Observaciones |
+|---|---|---|---|---|---|
+
+Utiliza exclusivamente los siguientes estados:
+
+- Completo.
+- Parcial.
+- Pendiente.
+- No verificado.
+
+Incluye los 34 RF, las cinco RN, los nueve CP y los requisitos no funcionales correspondientes.
+
+No declares cumplimiento completo basándote exclusivamente en la existencia de una entidad, interfaz o controlador.
+
+## 14. Auditoría final de la rúbrica
+
+Evalúa individualmente los cuatro criterios oficiales:
+
+### Criterio 1 — Repositorio documentado
+
+Verifica la existencia y consistencia de los requerimientos, diseño, tareas, README y documentación de ejecución.
+
+### Criterio 2 — Participación grupal
+
+Conserva la trazabilidad de las contribuciones originales de Pedro, Carlos, Juan y Mateo.
+
+Verifica sus commits, ramas, tareas y Pull Requests.
+
+Las correcciones finales de integración deben atribuirse honestamente a Carlos cuando este realice sus commits.
+
+No inventes aportes ni alteres autores.
+
+### Criterio 3 — Servicios funcionales y Swagger
+
+Comprueba el funcionamiento real de los servicios.
+
+Corrige la mayor cantidad posible de problemas que afecten este criterio.
+
+### Criterio 4 — Uso responsable de IA
+
+Consolida las evidencias de utilización de IA existentes.
+
+Por cada interacción conserva:
+
+- Herramienta.
+- Prompt.
+- Respuesta.
+- Fragmento de código relacionado, cuando corresponda.
+- Revisión crítica personal de hasta 100 palabras.
+
+Incluye la evidencia de esta integración final.
+
+No inventes prompts, respuestas, revisiones humanas ni declaraciones de los compañeros.
+
+Identifica claramente los registros pendientes de revisión personal.
+
+Genera una estimación fundamentada del cumplimiento de cada criterio, dejando claro que la calificación definitiva corresponde al docente.
+
+## 15. Preparación de entregables para el AVAC
+
+Utiliza la plantilla oficial T02.03.
+
+Prepara el documento individual correspondiente a Carlos Moyano respetando su estructura original.
+
+Incluye:
+
+- Fecha.
+- Grupo 11.
+- Nombres completos de los cuatro integrantes, tomados de los documentos existentes.
+- Enlace al repositorio.
+- Conclusiones de 200 palabras.
+- Rúbrica oficial.
+- Anexo de utilización de inteligencia artificial.
+- Evidencias adicionales cuando aporten al cumplimiento de la rúbrica.
+
+Prepara el documento editable y el PDF cuando se hayan incorporado las revisiones críticas personales necesarias.
+
+Nombre previsto del PDF:
+
+`T02_03_Grupo11_MoyanoCarlos.pdf`
+
+Verifica el nombre exacto según las instrucciones docentes.
+
+No inventes datos faltantes. Si alguna revisión personal todavía no existe, prepara el borrador y señala claramente qué debe completar Carlos antes de exportar el PDF definitivo.
+
+Genera también un archivo ZIP de respaldo con el código fuente integrado, excluyendo:
+
+- `.git`.
+- `target`.
+- Archivos temporales.
+- Credenciales.
+- Configuraciones privadas.
+- Bases de datos con información personal.
+- Archivos innecesarios.
+
+El ZIP es un respaldo adicional y no reemplaza el repositorio de GitHub exigido por la tarea.
+
+Deja los entregables fuera de los directorios de código fuente cuando corresponda.
+
+## 16. Restricciones de Git y GitHub
+
+Autorizo:
+
+- Descargar los cambios mediante `git fetch`.
+- Inspeccionar ramas y commits.
+- Crear la rama local de integración.
+- Preparar fusiones locales sin commit automático.
+- Resolver conflictos.
+- Modificar archivos localmente.
+- Preparar todos los cambios para su publicación.
+
+No autorizo:
+
+- Ejecutar `git commit`.
+- Ejecutar `git push`.
+- Ejecutar `git push --force`.
+- Ejecutar `git reset --hard`.
+- Fusionar Pull Requests remotamente.
+- Eliminar ramas.
+- Cerrar Issues.
+- Modificar la protección de `main`.
+- Publicar releases.
+
+Todos los commits y las operaciones de escritura remota serán realizados personalmente por Carlos.
+
+Cuando sea necesario un commit intermedio, proporciona el comando correspondiente y continúa después de mi confirmación.
+
+Al finalizar, proporciona los comandos exactos para publicar la rama integrada, preparar su Pull Request y dejar la versión final disponible en `main`.
+
+## 17. Informe final
+
+Al terminar, entrega un informe consolidado que incluya:
+
+1. Ramas y contribuciones incorporadas.
+2. SHA de los commits de referencia.
+3. Conflictos resueltos.
+4. Errores encontrados en cada módulo.
+5. Correcciones realizadas.
+6. Funcionalidades adicionales completadas.
+7. Estado final de compilación.
+8. Resultados de las pruebas.
+9. Estado del backend.
+10. Estado de Swagger/OpenAPI.
+11. Cumplimiento de los 34 RF.
+12. Evaluación de los cuatro criterios de la rúbrica.
+13. Limitaciones pendientes.
+14. Ubicación de los entregables.
+15. Instrucciones finales para ejecutar la aplicación.
+16. Comandos que Carlos debe ejecutar para publicar el resultado.
+17. Actividades manuales restantes antes de entregar en el AVAC.
+
+No finalices el trabajo simplemente después de identificar problemas. Intenta corregirlos.
+
+Si una funcionalidad no puede completarse, registra la limitación y continúa con las restantes.
+
+La prioridad es entregar la mejor versión posible de la aplicación, con las contribuciones reales de los cuatro integrantes, el máximo cumplimiento verificable de la rúbrica y sin depender de nuevas intervenciones de los compañeros.

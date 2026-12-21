@@ -1,55 +1,52 @@
 # Declaración individual de uso de IA — Mateo Orellana
 
-> Complete una copia de este registro por cada interacción que haya influido en requisitos, diseño, código, pruebas o documentación. No invente respuestas, validaciones ni revisiones humanas. Si no utilizó IA, complete la declaración alternativa al final y elimine los campos de uso que no correspondan.
+> Copia esta plantilla por cada interacción que haya influido en requisitos, diseño, código, pruebas o documentación. Completa los campos con evidencia original. No reconstruyas prompts, respuestas, validaciones ni revisiones humanas.
 
-### Interacción
+## Interacción
 
-- **Herramienta y modelo/version, si se conoce:** [completar]
+- **Herramienta y modelo/versión:** [completar]
 - **Integrante:** Mateo Orellana
-- **Fecha de la interacción:** [AAAA-MM-DD]
-- **Área/archivo afectado:** [completar]
+- **Fecha:** [AAAA-MM-DD]
+- **Área y archivos afectados:** [completar]
 
-**Prompt exacto enviado**
-
-```text
-[Pegue el prompt íntegro, sin resumirlo. Retire credenciales u otros secretos antes de archivarlo y anote que se omitieron.]
-```
-
-**Respuesta obtenida**
+### Prompt exacto
 
 ```text
-[Pegue la respuesta íntegra que sea relevante, sin reconstruirla de memoria. Si hubo varias respuestas, registre una interacción por respuesta.]
+[Incorporar el prompt íntegro. Indicar si se retiraron secretos, sin reproducirlos.]
 ```
 
-**Fragmento de código generado o modificado con apoyo de IA**
+### Respuesta obtenida
 
 ```text
-[Pegue el fragmento real integrado, o escriba «No se generó código en esta interacción».]
+[Incorporar la respuesta disponible íntegra o delimitar claramente el extracto conservado.]
 ```
 
-- **Archivo y ubicación del fragmento:** [ruta y líneas, o «No aplica»]
+### Fragmento de código
 
-**Revisión crítica (máximo 100 palabras)**
+```text
+[Fragmento real integrado o «No se generó código en esta interacción».]
+```
 
-[Indique si respeta la arquitectura por capas, cómo maneja errores y validaciones, riesgos o defectos encontrados y qué corrigió antes de integrar. No atribuya esta revisión a otra persona si no la realizó.]
+- **Archivo y ubicación:** [ruta y líneas, o «No aplica»]
 
-- **Conteo de palabras de la revisión:** [0–100]
+### Revisión crítica personal (máximo 100 palabras)
 
-**Validaciones ejecutadas**
+[Revisar capas, errores, validaciones, riesgos y correcciones. No atribuir la revisión a otra persona.]
 
-| Comando o revisión | Resultado observado | Evidencia/ruta |
+- **Conteo:** [0–100 palabras]
+
+### Validaciones
+
+| Comando o revisión | Resultado observado | Evidencia |
 |---|---|---|
-| [completar; indicar «No ejecutada» si aplica] | [resultado real] | [completar] |
+| [completar; indicar «No ejecutada» si aplica] | [resultado real] | [ruta o referencia] |
 
-**Errores detectados y correcciones realizadas**
+### Errores y correcciones
 
-- Error detectado: [descripción exacta, o «Ninguno observado»].
-- Corrección realizada: [cambio real, o «No aplica»].
-- Revisor humano, si existió: [nombre y revisión confirmada, o «No hubo revisión humana registrada»].
+- **Error detectado:** [hecho observado o «Ninguno observado»]
+- **Corrección realizada:** [cambio real o «No aplica»]
+- **Revisor humano:** [persona y revisión confirmada o «No registrada»]
 
 ---
 
-### Declaración alternativa si no se utilizó IA
-
-Declaro que no utilicé herramientas de IA para esta contribución. Integrante: [nombre]. Fecha: [AAAA-MM-DD]. Contribución: [descripción].
-
+Si no se utilizó IA, declara explícitamente: «No utilicé herramientas de IA para esta contribución», con fecha y descripción de la contribución.

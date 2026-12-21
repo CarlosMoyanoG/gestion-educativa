@@ -10,4 +10,4 @@
 8. Puedes regenerar el diccionario desde el esquema de pruebas con `python scripts/generar-diccionario-datos.py`.
 9. Detener servicios sin eliminar datos: `docker compose stop postgres` y `docker compose --profile test stop postgres-test`.
 
-Las pruebas usan el perfil test y una DB aislada. Cada integrante debe tener su base local; no compartir una DB mutable. Las funcionalidades de negocio siguen pendientes.
+La matriz de trazabilidad (docs/entrega/matriz-trazabilidad.md) refleja los estados observados; no se deben inferir estados actuales del plan inicial.

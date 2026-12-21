@@ -1,33 +1,43 @@
-# Gestión Educativa — Grupo 11
+# Sistema de Gestión Educativa
 
-Backend de la T02.03 para la Universidad Politécnica Salesiana. Monolito modular con Java 21, Spring Boot 4.1.3, PostgreSQL 16, JPA y Flyway. La aplicación expone actualmente el endpoint técnico de health; las funcionalidades de los 34 RF están pendientes de implementación.
+Backend académico de la T02.03 para la Universidad Politécnica Salesiana. Proporciona una API REST en una arquitectura de monolito modular para apoyar los procesos de una institución educativa.
 
-## Requisitos previos
+## Información académica
 
-- Git y acceso al repositorio del grupo.
-- JDK 21 (Maven Wrapper incluido; no hace falta instalar Maven).
+- Universidad Politécnica Salesiana, Carrera de Computación.
+- Asignatura: Ingeniería de Software; grupo 11; tarea T02.03.
+- Integrantes: Pedro José González, Carlos Moyano, Juan Rodríguez y Mateo Orellana.
+
+## Tecnologías y arquitectura
+
+Java 21, Spring Boot 4.1.3, Maven Wrapper, PostgreSQL 16, Spring Data JPA, Flyway, Docker Compose, Swagger/OpenAPI, JUnit, Mockito y GitHub Actions.
+
+El backend es un monolito modular organizado por responsabilidad. Cada módulo separa `controller` (HTTP), `service` (reglas y transacciones), `repository` (persistencia), `model` (entidades) y `dto` (contratos de entrada y salida). Los módulos comparten interfaces en `common.contract`; los controladores no exponen entidades JPA.
+
+## Requisitos
+
+- Git.
+- JDK 21.
 - Docker Desktop con Docker Compose.
 
-## Clonar el proyecto
+Maven y PostgreSQL se ejecutan mediante Maven Wrapper y Docker Compose, respectivamente; no es necesario instalarlos aparte.
 
-Sustituye `TU_USUARIO` y el nombre del repositorio por la URL real que publique el equipo; el valor de ejemplo no es un enlace de clonación:
+## Clonar
 
 ```bash
-git clone https://github.com/TU_USUARIO/gestion-educativa-grupo11.git
-cd gestion-educativa-grupo11
+git clone https://github.com/CarlosMoyanoG/gestion-educativa.git
+cd gestion-educativa
 ```
-
-En PowerShell se utilizan los mismos comandos `git clone` y `cd`.
 
 ## Configurar y ejecutar
 
-1. Inicia PostgreSQL de desarrollo:
+Inicia la base de desarrollo (PostgreSQL escucha en `localhost:5433`):
 
 ```bash
 docker compose up -d postgres
 ```
 
-2. Configura la conexión de Spring Boot en el entorno del proceso. Compose puede leer `.env` para interpolar variables de Docker; Maven y Spring Boot **no** cargan ese archivo automáticamente.
+La aplicación lee `DB_URL`, `DB_USER` y `DB_PASSWORD`. Compose puede leer un `.env` local para interpolar variables de contenedor, pero Maven/Spring Boot no carga `.env` automáticamente.
 
 PowerShell:
 
@@ -38,63 +48,68 @@ $env:DB_PASSWORD = 'gestion_dev_password'
 .\mvnw.cmd spring-boot:run
 ```
 
-Linux, macOS o Git Bash:
+Linux y macOS:
 
 ```bash
-export DB_URL=jdbc:postgresql://localhost:5433/gestion_educativa
-export DB_USER=gestion_user
-export DB_PASSWORD=gestion_dev_password
-./mvnw spring-boot:run
+export DB_URL='jdbc:postgresql://localhost:5433/gestion_educativa'
+export DB_USER='gestion_user'
+export DB_PASSWORD='gestion_dev_password'
+bash ./mvnw spring-boot:run
 ```
 
-La configuración de ejemplo en Compose es solo para desarrollo local. Para cambiarla, define las variables `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` y `POSTGRES_PORT` en el entorno de Compose o en un `.env` local; no guardes secretos reales en el repositorio.
+Los valores mostrados son los predeterminados locales de Compose, no credenciales de producción. Para cambiarlos, configura `.env` a partir de `.env.example`; no publiques secretos.
 
-Al iniciar, Flyway aplica las migraciones pendientes. La última versión verificada de las bases locales es **V4**; Hibernate valida el esquema y no lo actualiza automáticamente.
+Flyway administra el esquema y las migraciones locales vigentes son V1–V5. Hibernate valida el esquema (`ddl-auto=validate`), sin actualizarlo automáticamente. Para bases vacías, Flyway aplica las cinco migraciones al arrancar. V5 añade el detalle de los certificados.
 
-## Probar
+## Ejecutar pruebas
 
-Inicia la base aislada de pruebas:
+La base de pruebas es independiente y escucha en `localhost:5434`. Iníciala sin borrar volúmenes:
 
 ```bash
 docker compose --profile test up -d postgres-test
 ```
 
-Ejecuta la suite:
+Después ejecuta la verificación completa:
 
 ```powershell
 .\mvnw.cmd --batch-mode --no-transfer-progress clean verify
 ```
 
-Linux/macOS/CI:
-
 ```bash
 bash ./mvnw --batch-mode --no-transfer-progress clean verify
 ```
 
-El perfil de pruebas usa exclusivamente `TEST_DB_URL`, `TEST_DB_USER` y `TEST_DB_PASSWORD`, por defecto en `localhost:5434/gestion_educativa_test`. No uses las variables `DB_*` para redirigir pruebas a desarrollo. Si cambias valores por defecto, configura explícitamente las tres variables `TEST_DB_*`.
+El perfil `test` utiliza `TEST_DB_URL`, `TEST_DB_USER` y `TEST_DB_PASSWORD` (predeterminados: `jdbc:postgresql://localhost:5434/gestion_educativa_test`, `gestion_test_user` y `gestion_test_password`). Mantén estas variables separadas de `DB_*` para no dirigir pruebas a desarrollo. El pipeline de GitHub Actions ejecuta la verificación con su propio PostgreSQL.
 
-## Endpoints técnicos
+## API
 
-- Health: [http://localhost:8080/api/v1/health](http://localhost:8080/api/v1/health)
-- Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-- OpenAPI: [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
+- Health: <http://localhost:8080/api/v1/health>
+- Swagger UI: <http://localhost:8080/swagger-ui.html>
+- OpenAPI: <http://localhost:8080/v3/api-docs>
 
-## Datos sintéticos opcionales
+La implementación integrada expone servicios de seguridad, períodos, oferta, matrícula, calificaciones, contabilidad, tesorería, certificados y reportes. Las dependencias de consumidores académicos, matrícula, notas publicadas, auditoría, cuentas y comprobantes tienen adaptadores productivos. Las limitaciones de aceptación y los casos todavía no cubiertos están en la [matriz de trazabilidad](docs/entrega/matriz-trazabilidad.md). Consulta además [calificaciones](docs/funcionalidad/RF-22-RF-23-calificaciones.md), [actas](docs/funcionalidad/RF-24-actas-rectificaciones.md), [API académica](docs/funcionalidad/RF-26-RF-27-RF-28-api-academica.md) y [caja](docs/funcionalidad/RF-29-RF-30-diario-caja.md).
 
-El script de demostración es explícito y no forma parte de Flyway. Su guía está en [docs/desarrollo/guia-inicio.md](docs/desarrollo/guia-inicio.md). Ejecútalo solo contra una base local autorizada de pruebas; nunca contra producción.
+## Responsables y seguimiento
 
-## Módulos y responsables
+| Integrante | Módulos / alcance asignado | Rama | Issue |
+|---|---|---|---:|
+| Pedro José González | Seguridad, auditoría y matrícula | `feature/pedro` | #1 |
+| Carlos Moyano | Calificaciones, API académica y contabilidad | `feature/carlos` | #2 |
+| Juan Rodríguez | Personas, períodos y oferta académica | `feature/juan` | #4 |
+| Mateo Orellana | Tesorería, certificados y reportes | `feature/mateo` | #5 |
 
-- Pedro: seguridad, auditoría y matrícula.
-- Carlos: calificaciones, actas, API académica y contabilidad.
-- Juan: períodos, personas, oferta académica y horarios.
-- Mateo: cuentas, rubros, comprobantes, certificación y reportes.
+Los cambios se integran mediante Pull Requests hacia `main`; GitHub Actions es el mecanismo de verificación. La revisión entre compañeros es recomendada y no requiere una aprobación obligatoria. Los alcances asignados se detallan en [distribución de tareas](docs/desarrollo/distribucion-tareas.md) y [backlog](docs/desarrollo/backlog.md).
 
-Las entidades, contratos y migraciones compartidas son infraestructura; no acreditan la implementación funcional de ningún RF. La distribución exacta de los 34 RF y el backlog se encuentran en [docs/desarrollo/backlog.md](docs/desarrollo/backlog.md).
+## Documentación
 
-## Documentación y colaboración
+- [Requerimientos SRS](docs/requerimientos/SRS-consolidada.md)
+- [Diseño SDD](docs/diseno/SDD-consolidada.md)
+- [Modelo relacional](docs/base-datos/modelo-relacional.md) · [gestión de migraciones](docs/base-datos/gestion-migraciones.md)
+- [Contratos entre módulos](docs/contratos/contratos-entre-modulos.md)
+- [Distribución y backlog](docs/desarrollo/distribucion-tareas.md) · [guía de inicio](docs/desarrollo/guia-inicio.md) · [manual Git](docs/desarrollo/guia-git.md)
+- [Estrategia de pruebas](docs/pruebas/estrategia-pruebas.md) · [matriz de aceptación](docs/pruebas/matriz-aceptacion.md)
+- [Uso de IA](docs/ia/README.md)
 
-Consulta [docs/](docs/README.md) para SRS, SDD, modelo, contratos, casos de prueba, planificación y declaraciones de IA. Se conservan el plan de desarrollo y el manual de Git originales. Para ramas, Issues, revisiones, PR y commits, sigue [docs/desarrollo/guia-git.md](docs/desarrollo/guia-git.md) y el Manual_Git_GitHub_Grupo11.docx. Configura manualmente la URL de clonación y las reglas de protección cuando el repositorio se publique.
+Consulta [docs/](docs/README.md) para SRS, SDD, modelo, contratos, casos de prueba, planificación y declaraciones de IA. Para ramas, Issues, revisiones, PR y commits, sigue [docs/desarrollo/guia-git.md](docs/desarrollo/guia-git.md).
 
-Detén contenedores sin borrar sus datos con `docker compose stop postgres` y `docker compose --profile test stop postgres-test`. No uses comandos que eliminen volúmenes.
-
+Detén contenedores sin borrar sus datos con `docker compose stop postgres` y `docker compose --profile test stop postgres-test`.

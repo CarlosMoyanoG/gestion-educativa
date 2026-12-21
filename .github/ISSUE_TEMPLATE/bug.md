@@ -8,4 +8,4 @@ about: Reportar defecto reproducible
 ## Pasos para reproducir
 ## Entorno
 ## Logs sin secretos
-## Pruebas de regresi?n
+## Pruebas de regresión

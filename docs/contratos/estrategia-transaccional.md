@@ -1,6 +1,6 @@
 # Estrategias transaccionales
 
-Este documento fija límites para las futuras implementaciones. No afirma que los flujos de negocio estén desarrollados.
+Este documento fija límites para las implementaciones y registra el flujo RF-05 disponible. Los demás procesos descritos permanecen como estrategia, no como evidencia de que estén implementados.
 
 ## Matrícula — propietario: Pedro
 
@@ -16,6 +16,8 @@ Las comprobaciones de horario consideran días con fechas reales comunes dentro 
 
 `configuracion_evaluacion` conserva versiones históricas y es fuente autoritativa. Cambiar escala o componentes crea nueva configuración; nunca mutar versión usada por una nota. Una sola versión se marca activa por grupo. Sincronizar dentro de la misma transacción los campos heredados escala/versión de grupo. Antes de calcular nota final, seleccionar una versión única y comprobar que todos sus componentes previstos tienen nota válida; no mezclar componentes de versiones distintas. Calcular con `BigDecimal`, suma de pesos 100 y redondeo convencional a dos decimales. Publicar es una acción autorizada independiente. Rectificación conserva motivo, actor, autorización y valores; invalida/recalcula nota final, que vuelve a no publicada.
 
+La integración final conecta contratos productivos de seguridad, auditoría, cuentas activas y emisión de comprobantes. Una prueba única de extremo a extremo sigue pendiente. El esquema no conserva vigencia en `mapeo_contable` ni origen educativo en la caja.
+
 ## Caja y contabilidad — coordinador Carlos, comprobante Mateo
 
 1. Carlos determina UUID idempotente. Si ya existe: contenido igual retorna el resultado previo; contenido distinto responde conflicto y no sobrescribe.
@@ -25,6 +27,8 @@ Las comprobaciones de horario consideran días con fechas reales comunes dentro 
 
 Mateo no inicia ni confirma una transacción independiente. No se usa llamada remota, evento asíncrono ni transacción separada entre módulos. Totales y balance entre filas son validaciones del servicio, no CHECK ni triggers.
 
+Un bloqueo advisory transaccional serializa reintentos del UUID; la emisión exige comprobante visible dentro de la transacción. La categoría `servicioEducativo` se recibe explícitamente porque V1-V5 no la conserva. El esquema no incluye vigencia en `mapeo_contable`. La integración conecta SeguridadContract, AuditoriaContract, CuentasActivasContract y EmisionComprobanteContract; falta una prueba única de extremo a extremo.
+
 ## Base y API
 
-Las restricciones FK/UNIQUE/CHECK rechazan combinaciones imposibles. Se traducen a respuestas ProblemDetail sin filtrar detalles SQL. Para la lectura RF-26, usar transacción de solo lectura con un snapshot consistente y preservar las filas de matrículas/componentes aunque no haya calificación. Valores no publicados se mapean a `null`; publicado cero se conserva. Registrar hora e id de solicitud sin secretos.
+Las restricciones FK/UNIQUE/CHECK rechazan combinaciones imposibles. Se traducen a respuestas ProblemDetail sin filtrar detalles SQL. Para la lectura RF-26, usar transacción de solo lectura `REPEATABLE_READ` con snapshot consistente y preservar las filas de matrículas/componentes aunque no haya calificación. Valores no publicados se mapean a `null`; publicado cero se conserva. La traza RF-28 se registra al terminar el flujo HTTP en una transacción `REQUIRES_NEW` para sobrevivir al rollback de consulta; solo persiste hora, ID de consumidor legítimamente identificado, ID de solicitud y código HTTP.

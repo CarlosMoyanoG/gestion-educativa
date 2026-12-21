@@ -1,13 +1,13 @@
-# Backlog para creación manual de Issues
+# Backlog de requerimientos y criterios de aceptación
 
-Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes aunque existan modelos o contratos. Una migración nueva requiere revisar datos existentes y coordinar con el propietario del esquema.
+Este backlog organiza los 34 RF dentro de los Issues principales #1 Pedro, #2 Carlos, #4 Juan y #5 Mateo. Las secciones preservan alcance y criterios originales. Para el estado observado al 20-12-2026, evidencia y brechas, consulta [matriz de trazabilidad](../entrega/matriz-trazabilidad.md).
 
 ## Issue RF-01 — Usuarios y perfiles
 
 - **Responsable:** Pedro.
 - **Descripción:** Implementar el comportamiento de RF-01; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
 - **Requerimientos:** RF-01, RNF-01, RNF-06.
-- **Dependencias:** Esquema actual V1–V4 y contratos actuales.
+- **Dependencias:** Esquema actual V1-V5 y contratos compartidos. Estado y evidencia actuales: matriz de trazabilidad.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
 - **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
 - **Endpoints previstos:** /usuarios, /perfiles (propuesta; alinear con convención API).
@@ -58,17 +58,17 @@ Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes au
 - **Prioridad:** P0.
 - **Día objetivo:** Día 1.
 
-## Issue RF-05 — Versionado de evaluación y parámetros
+## RF-05 — Versionado de evaluación y parámetros (Issue #2; avance parcial)
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-05; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Descripción:** Implementado el versionamiento y sus rutas REST documentadas; falta integrar beans reales de seguridad/auditoría y completar la validación de persistencia específica de RF-05. Véase [detalle RF-05](../funcionalidad/RF-05-configuracion-evaluacion.md).
 - **Requerimientos:** RF-05, RNF-02.
 - **Dependencias:** RF-12, RF-22.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /grupos/{id}/configuraciones (propuesta; alinear con convención API).
+- **Pruebas realizadas:** la verificación histórica ejecutó 72 pruebas; la integración final ejecuta 295; RF-05 conserva pruebas unitarias de servicio. Pendientes: autorización/auditoría con contratos integrados, persistencia específica, historial y concurrencia PostgreSQL.
+- **Endpoints:** ver `docs/funcionalidad/RF-05-configuracion-evaluacion.md`.
 - **Paquetes autorizados:** calificaciones/**, configuracion/**.
-- **Contratos que debe implementar:** AuditoriaContract.
+- **Estado de integración:** Contratos productivos conectados en la rama local; ver estado real y pruebas pendientes en `docs/entrega/matriz-trazabilidad.md`.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 2.
 
@@ -94,7 +94,7 @@ Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes au
 - **Dependencias:** RF-06.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
 - **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /estudiantes/{id}, /estudiantes?apellido= (propuesta; alinear con convención API).
+- **Endpoints previstos:** /estudiantes/{id}, /estudiantesíapellido= (propuesta; alinear con convención API).
 - **Paquetes autorizados:** personas/**.
 - **Contratos que debe implementar:** PersonasConsultaContract.
 - **Prioridad:** P1.
@@ -296,45 +296,45 @@ Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes au
 - **Prioridad:** P0.
 - **Día objetivo:** Día 4.
 
-## Issue RF-22 — Registro de calificaciones
+## Issue RF-22 — Registro de calificaciones (avance parcial)
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-22; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Estado de integración:** Contratos productivos conectados en la rama local; ver estado real y pruebas pendientes en `docs/entrega/matriz-trazabilidad.md`.
 - **Requerimientos:** RF-22, RN-02.
 - **Dependencias:** RF-05, RF-13.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /grupos/{id}/calificaciones (propuesta; alinear con convención API).
+- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; suite completa `clean verify`: 72 pruebas en esa verificación histórica; la integración final ejecutó 295 pruebas con 0 fallos, 0 errores y 0 omitidas.
+- **Endpoints:** ver [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
 - **Paquetes autorizados:** calificaciones/**.
-- **Contratos que debe implementar:** UsuarioContexto, AuditoriaContract.
+- **Estado de integración:** Contratos productivos conectados en la rama local; ver estado real y pruebas pendientes en `docs/entrega/matriz-trazabilidad.md`.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 3.
 
-## Issue RF-23 — Cálculo y publicación de nota final
+## Issue RF-23 — Cálculo y publicación de nota final (avance parcial)
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-23; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Descripción:** Implementados cálculo ponderado, invalidación, consulta y publicación de nota final con comprobación de vigencia. Queda pendiente la integración productiva de seguridad y auditoría. Véase [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
 - **Requerimientos:** RF-23, RN-02, RN-04.
 - **Dependencias:** RF-05, RF-22.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /grupos/{id}/notas-finales (propuesta; alinear con convención API).
+- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; suite completa `clean verify`: 72 pruebas en esa verificación histórica; la integración final ejecutó 295 pruebas con 0 fallos, 0 errores y 0 omitidas.
+- **Endpoints:** ver [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
 - **Paquetes autorizados:** calificaciones/**.
-- **Contratos que debe implementar:** ConsultaAcademicaCompletaContract.
+- **Estado de integración:** Contratos productivos conectados en la rama local; ver estado real y pruebas pendientes en `docs/entrega/matriz-trazabilidad.md`.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 4.
 
-## Issue RF-24 — Cierre de actas y rectificaciones
+## Issue RF-24 — Cierre de actas y rectificaciones (avance parcial)
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-24; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Descripción:** Implementados consulta/cierre de acta y rectificaciones autorizadas de notas con trazabilidad e invalidación de finales; queda pendiente la integración productiva de seguridad y auditoría. Véase [detalle RF-24](../funcionalidad/RF-24-actas-rectificaciones.md).
 - **Requerimientos:** RF-24, RN-02.
 - **Dependencias:** RF-22, RF-23.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /actas, /rectificaciones (propuesta; alinear con convención API).
+- **Pruebas realizadas:** 12 casos RF-24 de integración PostgreSQL dentro de `CalificacionControllerIntegrationTest`; `clean verify` final: 72 pruebas en esa verificación histórica; la integración final ejecutó 295 pruebas con 0 fallos, 0 errores y 0 omitidas.
+- **Endpoints:** ver [detalle RF-24](../funcionalidad/RF-24-actas-rectificaciones.md).
 - **Paquetes autorizados:** calificaciones/**.
-- **Contratos que debe implementar:** SeguridadContract, AuditoriaContract.
+- **Estado de integración:** Contratos productivos conectados en la rama local; ver estado real y pruebas pendientes en `docs/entrega/matriz-trazabilidad.md`.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 5.
 
@@ -355,12 +355,13 @@ Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes au
 ## Issue RF-26 — Consulta académica completa
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-26; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Estado:** Implementacion local con consulta REPEATABLE_READ, DTO y OpenAPI; ConsumidoresApiContract conectado a adaptadores productivos de personas y periodos. La matriz de trazabilidad detalla cobertura pendiente.
+- **Descripción:** Exponer consulta académica completa por cédula y código de período, conservar matrículas/componentes sin notas y ocultar valores no publicados.
 - **Requerimientos:** RF-26, RN-04.
 - **Dependencias:** RF-06, RF-04, RF-22 a RF-24.
-- **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /consultas-academicas/calificaciones (propuesta; alinear con convención API).
+- **Criterios de aceptación:** CP-06; RN-04; validación con PostgreSQL.
+- **Pruebas realizadas:** `ConsultaAcademicaIntegrationTest` cubre materias completas, valores publicados/no publicados y final ausente.
+- **Endpoint:** GET `/api/v1/consultas-academicas/calificacionesícedula=...&periodo=...`.
 - **Paquetes autorizados:** api/**, common/contract/**.
 - **Contratos que debe implementar:** ConsultaAcademicaCompletaContract, PeriodosConsultaContract.
 - **Prioridad:** P0.
@@ -369,12 +370,13 @@ Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes au
 ## Issue RF-27 — Respuestas HTTP de la API académica
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-27; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Estado:** Implementación local de los códigos y orden de validación; dependen de los adaptadores productivos de identidad y catálogos.
+- **Descripción:** Responder los códigos definidos en RF-27 y emitir errores ProblemDetail sin revelar información de notas pendientes.
 - **Requerimientos:** RF-27.
 - **Dependencias:** RF-26.
-- **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /consultas-academicas/calificaciones (propuesta; alinear con convención API).
+- **Criterios de aceptación:** CP-07; autenticación antes de parámetros; autorización antes de búsqueda; 400/401/403/404/200 según caso.
+- **Pruebas realizadas:** `ConsultaAcademicaIntegrationTest` verifica autenticación ausente, parámetro omitido, falta de permiso, estudiante/período inexistentes y lista vacía.
+- **Endpoint:** GET `/api/v1/consultas-academicas/calificacionesícedula=...&periodo=...`.
 - **Paquetes autorizados:** api/**, common/exception/**.
 - **Contratos que debe implementar:** ProblemDetail.
 - **Prioridad:** P0.
@@ -383,26 +385,27 @@ Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes au
 ## Issue RF-28 — Trazabilidad de consultas API
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-28; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Estado:** Persistencia local sobre la entidad/tabla V1 con transacción REQUIRES_NEW. La identificación del consumidor se almacena solo si el contrato de seguridad la determina.
+- **Descripción:** Persistir fecha, consumidor opcional, ID de solicitud y respuesta HTTP sin credenciales, parámetros o información académica.
 - **Requerimientos:** RF-28, RNF-02.
 - **Dependencias:** RF-26, RF-27.
-- **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
+- **Criterios de aceptación:** CP-07; persistir respuestas exitosas y rechazadas fuera del rollback de la consulta.
+- **Pruebas realizadas:** `ConsultaAcademicaIntegrationTest` comprueba registros 200/400/401/403/404 en PostgreSQL.
 - **Endpoints previstos:** /consultas-academicas/calificaciones (propuesta; alinear con convención API).
 - **Paquetes autorizados:** api/**.
-- **Contratos que debe implementar:** ConsumidoresApiContract.
+- **Contratos que consume:** ConsumidoresApiContract.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 6.
 
 ## Issue RF-29 — Movimientos de caja
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-29; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Descripción:** Implementación local de RF-29 en `TransaccionCajaService` y `TransaccionCajaController`; documenta el contrato REST en OpenAPI y expone DTO, no entidades JPA. La integración productiva requiere los adaptadores indicados en la documentación funcional.
 - **Requerimientos:** RF-29, RN-05.
 - **Dependencias:** RF-03.
-- **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /transacciones-caja (propuesta; alinear con convención API).
+- **Criterios de aceptacion:** validacion, autenticacion/autorizacion por contrato, operacion atomica con asiento, consulta DTO y errores controlados. Adaptadores productivos conectados; queda pendiente prueba integral de persistencia.
+- **Pruebas realizadas:** `TransaccionCajaIntegrationTest` verifica PostgreSQL, validación, autorización de prueba, rollback e idempotencia.
+- **Endpoints:** `POST /api/v1/transacciones-caja`, `GET /api/v1/transacciones-caja/{idTransaccion}`.
 - **Paquetes autorizados:** contabilidad/**.
 - **Contratos que debe implementar:** ComandoCaja, TransaccionesFinancierasContract.
 - **Prioridad:** P0.
@@ -411,12 +414,12 @@ Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes au
 ## Issue RF-30 — Asiento balanceado e idempotencia
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementar el comportamiento de RF-30; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
+- **Descripción:** Implementación local de asiento balanceado e idempotencia UUID; obtiene cuentas desde el mapeo configurado y valida cuentas activas mediante contrato. Integración productiva pendiente.
 - **Requerimientos:** RF-30, RN-05.
 - **Dependencias:** RF-29, RF-03, RF-21.
-- **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /transacciones-caja (propuesta; alinear con convención API).
+- **Criterios de aceptación:** generación automática y atómica, balance, trazabilidad, UUID idempotente y conflicto ante payload incompatible; validar errores controlados.
+- **Pruebas realizadas:** `TransaccionCajaIntegrationTest` verifica balance, rollback por mapeo/cuenta, emisión/auditoría fallidas, reintento y concurrencia con PostgreSQL.
+- **Endpoints:** `POST /api/v1/transacciones-caja`, `GET /api/v1/transacciones-caja/{idTransaccion}`.
 - **Paquetes autorizados:** contabilidad/**.
 - **Contratos que debe implementar:** CuentasActivasContract, EmisionComprobanteContract.
 - **Prioridad:** P0.
@@ -502,6 +505,6 @@ Cada sección se copia individualmente a GitHub. Los RF permanecen pendientes au
 
 ## Distribución preservada
 
-Pedro: RF-01, RF-02, RF-18, RF-19, RF-20. Carlos: RF-05, RF-22, RF-23, RF-24, RF-26, RF-27, RF-28, RF-29, RF-30. Juan: RF-04, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-33. Mateo: RF-03, RF-17, RF-21, RF-25, RF-31, RF-32, RF-34. RF-21 pertenece a Mateo; Carlos coordina la atomicidad financiera. No se crearon Issues.
+Pedro: RF-01, RF-02, RF-18, RF-19, RF-20. Carlos: RF-05, RF-22, RF-23, RF-24, RF-26, RF-27, RF-28, RF-29, RF-30. Juan: RF-04, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-33. Mateo: RF-03, RF-17, RF-21, RF-25, RF-31, RF-32, RF-34. RF-21 pertenece a Mateo; Carlos coordina la atomicidad financiera. Los cuatro Issues principales son #1 (Pedro), #2 (Carlos), #4 (Juan) y #5 (Mateo); no se crearon Issues adicionales por RF.
 
 **Primer trabajo recomendado:** Pedro inicia RF-01; Carlos RF-05; Juan RF-04; Mateo RF-03 y RF-17.

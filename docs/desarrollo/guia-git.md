@@ -1,7 +1,7 @@
 # Flujo colaborativo Git/GitHub
 
-Resumen del Manual_Git_GitHub_Grupo11.docx (el documento original se conserva). Rama integrada única `main`; no hay `develop`. Nadie trabaja directamente en `main`; una rama `feature/<responsable>-<tarea>` por Issue, commits cortos y descriptivos, PR hacia main, revisión de otro integrante, CI aprobada y sincronización de ramas con main de acuerdo con el manual. No usar force push ni comandos destructivos; no alterar migraciones ya integradas ni contratos compartidos sin coordinación. Cada persona usa su cuenta para preservar atribución.
+La rama integrada del equipo es `main`; nadie trabaja directamente sobre ella. Cada integrante trabaja en ramas `feature/<responsable>-<tarea>` asociadas a Issues y abre Pull Requests hacia `main`. Las contribuciones conservan sus autores originales.
 
-El coordinador debe configurar manualmente protección de `main`: exigir PR, aprobación, resolución de conversaciones, checks CI cuando estén disponibles, bloquear force push y borrado de rama. En repositorios donde reglas no estén disponibles, aplicar el protocolo manual. No se configuró GitHub ni se crearon Issues/PR.
+Antes de publicar, sincroniza la rama con `main`, revisa `git status`, ejecuta `./mvnw --batch-mode --no-transfer-progress clean verify` (o `.\mvnw.cmd` en PowerShell) y comprueba los resultados de GitHub Actions. Usa commits descriptivos y pequeños. Coordina cambios en contratos y migraciones con el equipo.
 
-El manual indica checkpoints de siete días, actualización diaria de Issues y guía de sincronización. Consultar el DOCX para los comandos operativos exactos antes de realizar cambios.
+No uses force push ni comandos que eliminen datos o ramas compartidas. Cada integrante usa su propia cuenta para conservar la atribución. Las operaciones remotas, la protección de ramas y la publicación son responsabilidad del equipo.
