@@ -2,7 +2,7 @@
 
 ## 1. Propósito y alcance
 
-El sistema administra identidad y permisos, catálogos académicos, oferta, matrículas, evaluación, certificados, consultas académicas, caja, contabilidad y reportes. La implementación base es un monolito modular. Esta especificación conserva los identificadores de la línea base; la existencia de tablas, entidades o interfaces no significa que un requisito esté implementado. RF-05 está implementado parcialmente y pendiente de integraciones y validación PostgreSQL; los demás RF están pendientes.
+El sistema administra identidad y permisos, catálogos académicos, oferta, matrículas, evaluación, certificados, consultas académicas, caja, contabilidad y reportes. La implementación es un monolito modular. La especificación conserva la línea base; la existencia de tablas, entidades o interfaces no acredita implementación. Consulte la matriz de trazabilidad para el estado observado de cada requerimiento.
 
 Los documentos Word del grupo permanecen como fuentes de trabajo. Los PDF originales T02.01 y T02.02 no están disponibles en el espacio de trabajo y no se consideran revisados. Este documento consolida la línea base de requisitos disponible para el equipo.
 
@@ -86,4 +86,4 @@ No se declara cumplido rendimiento, seguridad de producción ni recuperación si
 
 ## 6. Criterios de aceptación de la línea base
 
-Los 34 RF, los ocho RNF, cinco RN y nueve CP conservan sus identificadores. RF-05 cuenta con una implementación parcial documentada; requiere integrar seguridad/auditoría y completar verificación PostgreSQL. Los otros 33 RF y los RNF/CP funcionales continúan pendientes. Las migraciones, entidades y contratos compartidos son infraestructura de partida, no evidencia de aceptación de un requisito.
+Los 34 RF, ocho RNF, cinco RN y nueve CP conservan sus identificadores. La matriz de trazabilidad registra evidencia y limitaciones observadas al 20-12-2026. Los endpoints, tablas, entidades y contratos no equivalen por sí solos a aceptación funcional.

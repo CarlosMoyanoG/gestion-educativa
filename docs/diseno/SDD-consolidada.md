@@ -37,7 +37,7 @@ La base contiene 35 entidades JPA. Sus constructores sin argumentos son público
 
 ## 3. Persistencia, nulabilidad y valores por defecto
 
-Las migraciones son la fuente autoritativa del esquema. El estado actual local es V4: V1 define las tablas iniciales; V2 retira un índice redundante; V3 añade permisos del consumidor externo, relación explícita de notas con versión, coherencia de matrícula/rubro por período, única configuración activa por grupo y restricciones de escala; V4 completa solo las versiones históricas inequívocas de notas finales. V1–V3 no se modifican.
+Las migraciones son la fuente autoritativa del esquema. El estado actual local es V5: V5 añade la copia detallada de notas certificadas. V1 define las tablas iniciales; V2 retira un índice redundante; V3 añade permisos del consumidor externo, relación explícita de notas con versión, coherencia de matrícula/rubro por período, única configuración activa por grupo y restricciones de escala; V4 completa solo las versiones históricas inequívocas de notas finales. V1–V4 no se modifican.
 
 Los campos escalares `id_*` son los campos escribibles de FK. Las asociaciones `@ManyToOne` se mapean con `insertable=false, updatable=false`; no escribir a la vez la asociación y el escalar. El mapeo de doble propósito evita que Hibernate compita por la columna FK.
 

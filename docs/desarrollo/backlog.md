@@ -1,13 +1,13 @@
 # Backlog de requerimientos y criterios de aceptación
 
-Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #2 Carlos, #4 Juan y #5 Mateo. Las secciones RF son alcance y criterios del Issue asignado, no tareas para crear 34 Issues separados. RF-05, RF-22, RF-23 y RF-24 tienen avance parcial: hay código y pruebas PostgreSQL, pero seguridad/auditoría productivas siguen pendientes de integración. Los otros 30 RF permanecen pendientes de implementación. Una migración nueva requiere revisar datos existentes y coordinar con el propietario del esquema.
+Este backlog organiza los 34 RF dentro de los Issues principales #1 Pedro, #2 Carlos, #4 Juan y #5 Mateo. Las secciones preservan alcance y criterios originales. Para el estado observado al 20-12-2026, evidencia y brechas, consulta [matriz de trazabilidad](../entrega/matriz-trazabilidad.md).
 
 ## Issue RF-01 — Usuarios y perfiles
 
 - **Responsable:** Pedro.
 - **Descripción:** Implementar el comportamiento de RF-01; documentar el contrato REST en OpenAPI y no exponer entidades JPA.
 - **Requerimientos:** RF-01, RNF-01, RNF-06.
-- **Dependencias:** Esquema actual V1–V4 y contratos actuales.
+- **Dependencias:** Esquema actual V1-V5 y contratos compartidos. Estado y evidencia actuales: matriz de trazabilidad.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
 - **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
 - **Endpoints previstos:** /usuarios, /perfiles (propuesta; alinear con convención API).
@@ -65,10 +65,10 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 - **Requerimientos:** RF-05, RNF-02.
 - **Dependencias:** RF-12, RF-22.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas realizadas:** la suite actual ejecuta 72 pruebas exitosas; RF-05 conserva pruebas unitarias de servicio. Pendientes: autorización/auditoría con contratos integrados, persistencia específica, historial y concurrencia PostgreSQL.
+- **Pruebas realizadas:** la verificación histórica ejecutó 72 pruebas; la integración final ejecuta 295; RF-05 conserva pruebas unitarias de servicio. Pendientes: autorización/auditoría con contratos integrados, persistencia específica, historial y concurrencia PostgreSQL.
 - **Endpoints:** ver `docs/funcionalidad/RF-05-configuracion-evaluacion.md`.
 - **Paquetes autorizados:** calificaciones/**, configuracion/**.
-- **Contratos consumidos:** SeguridadContract, UsuarioContexto y AuditoriaContract; los beans productivos de seguridad/auditoría dependen de la integración de Pedro.
+- **Estado de integración:** Contratos productivos conectados en la rama local; ver estado real y pruebas pendientes en `docs/entrega/matriz-trazabilidad.md`.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 2.
 
@@ -94,7 +94,7 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 - **Dependencias:** RF-06.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
 - **Pruebas necesarias:** éxito, datos inválidos, duplicidad/conflicto, autorización aplicable y persistencia PostgreSQL para invariantes.
-- **Endpoints previstos:** /estudiantes/{id}, /estudiantes?apellido= (propuesta; alinear con convención API).
+- **Endpoints previstos:** /estudiantes/{id}, /estudiantesíapellido= (propuesta; alinear con convención API).
 - **Paquetes autorizados:** personas/**.
 - **Contratos que debe implementar:** PersonasConsultaContract.
 - **Prioridad:** P1.
@@ -299,14 +299,14 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 ## Issue RF-22 — Registro de calificaciones (avance parcial)
 
 - **Responsable:** Carlos.
-- **Descripción:** Implementados endpoints y reglas básicas de registro, consulta y publicación de componentes; quedan pendientes los beans productivos de seguridad y auditoría. Véase [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
+- **Estado de integración:** Contratos productivos conectados en la rama local; ver estado real y pruebas pendientes en `docs/entrega/matriz-trazabilidad.md`.
 - **Requerimientos:** RF-22, RN-02.
 - **Dependencias:** RF-05, RF-13.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; suite completa `clean verify`: 72 pruebas, 0 fallos, 0 errores y 0 omitidas.
+- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; suite completa `clean verify`: 72 pruebas en esa verificación histórica; la integración final ejecutó 295 pruebas con 0 fallos, 0 errores y 0 omitidas.
 - **Endpoints:** ver [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
 - **Paquetes autorizados:** calificaciones/**.
-- **Contratos consumidos:** SeguridadContract, UsuarioContexto, AuditoriaContract y asignación docente persistida; los beans productivos de seguridad/auditoría dependen de Pedro.
+- **Estado de integración:** Contratos productivos conectados en la rama local; ver estado real y pruebas pendientes en `docs/entrega/matriz-trazabilidad.md`.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 3.
 
@@ -317,10 +317,10 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 - **Requerimientos:** RF-23, RN-02, RN-04.
 - **Dependencias:** RF-05, RF-22.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; suite completa `clean verify`: 72 pruebas, 0 fallos, 0 errores y 0 omitidas.
+- **Pruebas realizadas:** cobertura de integración PostgreSQL en `CalificacionControllerIntegrationTest`; suite completa `clean verify`: 72 pruebas en esa verificación histórica; la integración final ejecutó 295 pruebas con 0 fallos, 0 errores y 0 omitidas.
 - **Endpoints:** ver [RF-22/RF-23](../funcionalidad/RF-22-RF-23-calificaciones.md).
 - **Paquetes autorizados:** calificaciones/**.
-- **Contratos consumidos:** SeguridadContract, UsuarioContexto y AuditoriaContract; beans productivos pendientes de integración por Pedro.
+- **Estado de integración:** Contratos productivos conectados en la rama local; ver estado real y pruebas pendientes en `docs/entrega/matriz-trazabilidad.md`.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 4.
 
@@ -331,10 +331,10 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 - **Requerimientos:** RF-24, RN-02.
 - **Dependencias:** RF-22, RF-23.
 - **Criterios de aceptación:** validar campos y permisos; conservar integridad transaccional; mapear errores previsibles a HTTP; no modificar requisitos ajenos.
-- **Pruebas realizadas:** 12 casos RF-24 de integración PostgreSQL dentro de `CalificacionControllerIntegrationTest`; `clean verify` final: 72 pruebas, 0 fallos, 0 errores y 0 omitidas.
+- **Pruebas realizadas:** 12 casos RF-24 de integración PostgreSQL dentro de `CalificacionControllerIntegrationTest`; `clean verify` final: 72 pruebas en esa verificación histórica; la integración final ejecutó 295 pruebas con 0 fallos, 0 errores y 0 omitidas.
 - **Endpoints:** ver [detalle RF-24](../funcionalidad/RF-24-actas-rectificaciones.md).
 - **Paquetes autorizados:** calificaciones/**.
-- **Contratos consumidos:** SeguridadContract, UsuarioContexto y AuditoriaContract; los beans productivos dependen de Pedro.
+- **Estado de integración:** Contratos productivos conectados en la rama local; ver estado real y pruebas pendientes en `docs/entrega/matriz-trazabilidad.md`.
 - **Prioridad:** P0.
 - **Día objetivo:** Día 5.
 
@@ -355,13 +355,13 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 ## Issue RF-26 — Consulta académica completa
 
 - **Responsable:** Carlos.
-- **Estado:** Implementación local con consulta REPEATABLE_READ, DTO y OpenAPI; integración productiva de `ConsumidoresApiContract` pendiente.
+- **Estado:** Implementacion local con consulta REPEATABLE_READ, DTO y OpenAPI; ConsumidoresApiContract conectado a adaptadores productivos de personas y periodos. La matriz de trazabilidad detalla cobertura pendiente.
 - **Descripción:** Exponer consulta académica completa por cédula y código de período, conservar matrículas/componentes sin notas y ocultar valores no publicados.
 - **Requerimientos:** RF-26, RN-04.
 - **Dependencias:** RF-06, RF-04, RF-22 a RF-24.
 - **Criterios de aceptación:** CP-06; RN-04; validación con PostgreSQL.
 - **Pruebas realizadas:** `ConsultaAcademicaIntegrationTest` cubre materias completas, valores publicados/no publicados y final ausente.
-- **Endpoint:** GET `/api/v1/consultas-academicas/calificaciones?cedula=...&periodo=...`.
+- **Endpoint:** GET `/api/v1/consultas-academicas/calificacionesícedula=...&periodo=...`.
 - **Paquetes autorizados:** api/**, common/contract/**.
 - **Contratos que debe implementar:** ConsultaAcademicaCompletaContract, PeriodosConsultaContract.
 - **Prioridad:** P0.
@@ -376,7 +376,7 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 - **Dependencias:** RF-26.
 - **Criterios de aceptación:** CP-07; autenticación antes de parámetros; autorización antes de búsqueda; 400/401/403/404/200 según caso.
 - **Pruebas realizadas:** `ConsultaAcademicaIntegrationTest` verifica autenticación ausente, parámetro omitido, falta de permiso, estudiante/período inexistentes y lista vacía.
-- **Endpoint:** GET `/api/v1/consultas-academicas/calificaciones?cedula=...&periodo=...`.
+- **Endpoint:** GET `/api/v1/consultas-academicas/calificacionesícedula=...&periodo=...`.
 - **Paquetes autorizados:** api/**, common/exception/**.
 - **Contratos que debe implementar:** ProblemDetail.
 - **Prioridad:** P0.
@@ -403,7 +403,7 @@ Este backlog organiza los 34 RF dentro de cuatro Issues principales: #1 Pedro, #
 - **Descripción:** Implementación local de RF-29 en `TransaccionCajaService` y `TransaccionCajaController`; documenta el contrato REST en OpenAPI y expone DTO, no entidades JPA. La integración productiva requiere los adaptadores indicados en la documentación funcional.
 - **Requerimientos:** RF-29, RN-05.
 - **Dependencias:** RF-03.
-- **Criterios de aceptación:** validación, autenticación/autorización por contrato, operación atómica con asiento, consulta DTO y errores controlados; integración productiva pendiente.
+- **Criterios de aceptacion:** validacion, autenticacion/autorizacion por contrato, operacion atomica con asiento, consulta DTO y errores controlados. Adaptadores productivos conectados; queda pendiente prueba integral de persistencia.
 - **Pruebas realizadas:** `TransaccionCajaIntegrationTest` verifica PostgreSQL, validación, autorización de prueba, rollback e idempotencia.
 - **Endpoints:** `POST /api/v1/transacciones-caja`, `GET /api/v1/transacciones-caja/{idTransaccion}`.
 - **Paquetes autorizados:** contabilidad/**.

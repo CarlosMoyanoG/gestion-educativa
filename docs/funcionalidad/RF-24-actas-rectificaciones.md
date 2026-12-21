@@ -1,6 +1,6 @@
-﻿# RF-24: cierre de actas y rectificaciones
+# RF-24: cierre de actas y rectificaciones
 
-**Estado:** implementación parcial con persistencia y pruebas PostgreSQL. La integración productiva de seguridad y auditoría sigue pendiente. Se conserva el esquema V4; las tablas existentes `acta` y `rectificacion` almacenan el estado y el historial.
+**Estado:** implementacion parcial con persistencia PostgreSQL. Contratos productivos de seguridad y auditoria conectados; cobertura integral pendiente segun matriz. Esquema vigente V5; V5 agrega detalle certificado. Las tablas `acta` y `rectificacion` conservan estado e historial.
 
 ## Endpoints
 
@@ -28,4 +28,4 @@ Una solicitud de rectificación usa `{"nuevoValor":7.00,"motivo":"Corrección au
 
 `CalificacionControllerIntegrationTest` verifica el cierre exitoso, rechazos por ausencia/desactualización/cierre duplicado, bloqueos tras cierre, permisos, validación de motivo/escala, historial, invalidación, recálculo y rollback ante fallo de auditoría en PostgreSQL de pruebas. Los sustitutos de seguridad/auditoría existen solo en tests.
 
-La aplicación aún requiere los adaptadores productivos de `SeguridadContract` y `AuditoriaContract`, responsabilidad del módulo de Pedro. En ausencia de estos contratos, las operaciones protegidas responden 503. RF-24 no agrega endpoints para reabrir actas, ni modifica V1–V4. La última ejecución de Maven `clean verify` finalizó con 72 pruebas, 0 fallos, 0 errores y 0 omitidas.
+La integración final conecta `SeguridadContract` y `AuditoriaContract` productivos. La suite ejecutó 295 pruebas; aún falta aceptación integral de todos los flujos. RF-24 no agrega endpoints para reabrir actas ni modifica V1-V4; la migración vigente es V5.

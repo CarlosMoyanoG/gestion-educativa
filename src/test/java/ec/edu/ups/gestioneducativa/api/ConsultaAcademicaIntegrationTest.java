@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -44,6 +45,7 @@ class ConsultaAcademicaIntegrationTest {
     @Autowired ConsumidoresApiContract consumers;
     @Autowired PersonasConsultaContract people;
     @Autowired PeriodosConsultaContract periods;
+    @Autowired NotasPublicadasContract notasPublicadas;
     MockMvc mvc;
     String studentId, cedula, periodCode;
     int periodId, consumerId, profileId, userId;
@@ -117,6 +119,8 @@ class ConsultaAcademicaIntegrationTest {
         jdbc.update("INSERT INTO calificacion(id_detalle,id_grupo,id_componente,id_configuracion,valor,estado) VALUES (?,?,?,?,0,'publicada')", enrollment, group1, zero, config1);
         jdbc.update("INSERT INTO calificacion(id_detalle,id_grupo,id_componente,id_configuracion,valor,estado) VALUES (?,?,?,?,9.25,'publicada')", enrollment, group1, positive, config1);
         jdbc.update("INSERT INTO nota_final(id_detalle,id_grupo,valor,estado) VALUES (?,? ,NULL,'no_registrada')", enrollment, group1);
+        jdbc.update("INSERT INTO nota_final(id_detalle,id_grupo,id_configuracion,valor,estado) VALUES (?,?,?,7.50,'publicada')",
+                enrollment2, group2, config2);
         jdbc.update("INSERT INTO rectificacion(id_detalle,valor_anterior,valor_nuevo,id_autor,id_autorizador,motivo) VALUES (?,8,9,?,?,'Rectificación de prueba')",
                 enrollment, userId, userId);
         mvc.perform(get("/api/v1/consultas-academicas/calificaciones").header("Authorization", basic)
@@ -137,6 +141,9 @@ class ConsultaAcademicaIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM registro_consulta_api WHERE fecha_hora>=? AND (id_solicitud LIKE '%secret%' OR id_solicitud LIKE '%Authorization%')", Integer.class, testStartedAt)).isZero();
         assertThat(enrollment2).isNotEqualTo(enrollment);
         assertThat(absent).isNotEqualTo(unpub);
+        assertThat(notasPublicadas.consultarNotasPublicadas(studentId, periodId))
+                .containsExactly(new NotaPublicadaRef("B" + studentId, "Historia", "2" + studentId.substring(1),
+                        EstadoNotaConsulta.publicada, new BigDecimal("7.50")));
     }
 
     @Test void cp07ValidaAntesDeConsultarYRegistraErroresSinConsumidorFicticio() throws Exception {
@@ -198,7 +205,7 @@ class ConsultaAcademicaIntegrationTest {
     @TestConfiguration
     static class AdaptadoresPrueba {
         @Bean ConsumidoresApiContract consumers() { return mock(ConsumidoresApiContract.class); }
-        @Bean PersonasConsultaContract people() { return mock(PersonasConsultaContract.class); }
+        @Bean @Primary PersonasConsultaContract people() { return mock(PersonasConsultaContract.class); }
         @Bean @Primary PeriodosConsultaContract periods() { return mock(PeriodosConsultaContract.class); }
     }
 }

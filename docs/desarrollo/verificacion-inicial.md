@@ -1,5 +1,8 @@
 # Informe de verificación técnica
 
+> Registro histórico de la verificación de esa intervención; para el estado vigente y evidencia posterior, consulta `docs/entrega/matriz-trazabilidad.md`.
+
+
 Ejecución local: 13 de diciembre de 2026 (America/Bogota). No se ejecutaron operaciones Git/GitHub ni CI remota.
 
 | Verificación | Resultado real | Evidencia |

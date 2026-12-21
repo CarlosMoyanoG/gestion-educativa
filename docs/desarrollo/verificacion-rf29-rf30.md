@@ -1,5 +1,8 @@
 # Verificación de RF-29 y RF-30
 
+> Registro histórico de la verificación de esa intervención; para el estado vigente y evidencia posterior, consulta `docs/entrega/matriz-trazabilidad.md`.
+
+
 **Fecha:** 2026-12-16 · **Base:** PostgreSQL 16 de pruebas, Flyway V4.
 
 ## CP-08 comprobado

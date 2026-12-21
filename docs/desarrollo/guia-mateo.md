@@ -10,7 +10,7 @@ La contribución de Mateo Orellana cubre RF-03, RF-17, RF-21, RF-25, RF-31, RF-3
 | GET /cuentas-contables/{id} | Consultar una cuenta |
 | POST /cuentas-contables | Crear una cuenta con código único |
 | PUT /cuentas-contables/{id} | Actualizar nombre y estado conservando el código |
-| GET /rubros?idPeriodo=1 | Listar rubros del período |
+| GET /rubrosíidPeriodo=1 | Listar rubros del período |
 | GET /rubros/{id} | Consultar un rubro |
 | POST /rubros | Crear un rubro con cuenta activa y vigencia dentro del período |
 
@@ -48,11 +48,11 @@ Añada `/pdf` a cualquiera de las tres rutas para descargar todas las páginas d
 
 ## Integración y pruebas
 
-La auditoría de escrituras requiere `AuditoriaContract` de Pedro. Certificados y récord requieren `NotasPublicadasContract` y `MatriculasConfirmadasContract`. Mientras esos servicios no estén disponibles, las operaciones correspondientes responden 503. La emisión de comprobantes depende del coordinador financiero de Carlos.
+La integración final conecta auditoría, cuentas activas, rubros y emisión de comprobantes con módulos productivos. `NotasPublicadasContract` lo implementa `ConsultaAcademicaCompletaService` y `MatriculasConfirmadasContract` lo implementa `SeleccionService`. Falta probar la emisión de certificado y récord con matrícula/notas reales; ver matriz.
 
 Para comprobar la integración se usa PostgreSQL de pruebas según el README y `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify`. Las pruebas de integración usan una implementación de auditoría exclusiva de pruebas y revierten sus datos.
 
-El 19 de diciembre de 2026, `clean verify` terminó correctamente con PostgreSQL 16.16 y Java 25.0.4, compilando para Java 21. Se ejecutaron 35 pruebas sin fallos ni omisiones. SpringDoc emitió advertencias de conversión de esquemas durante la consulta de OpenAPI, aunque la prueba HTTP respondió 200. Queda pendiente comprobar la integración con los contratos reales de los compañeros.
+El 19 de diciembre de 2026, la intervención inicial ejecutó 35 pruebas sin fallos ni omisiones. La integración del 20-12-2026 ejecutó 295 pruebas sin fallos, errores ni omisiones.
 
 ## Evidencia de ejecución
 

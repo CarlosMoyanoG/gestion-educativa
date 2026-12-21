@@ -14,4 +14,4 @@ El [README de la raíz](../README.md) contiene pasos de clonación, configuraci�
 
 ## Estado funcional
 
-Los 34 RF tienen responsable asignado. El estado de implementación debe contrastarse con la evidencia automatizada y se documenta en la matriz de trazabilidad de entrega. Las funciones de tesorería, certificación y reportes aportadas por Mateo se describen en su guía; las dependencias productivas se verifican durante la integración.
+Los 34 RF tienen responsable asignado y se mantienen marcados como parciales en la [matriz de trazabilidad](entrega/matriz-trazabilidad.md), a la espera de completar acceptance evidence. La estimacion de los cuatro criterios de rubrica y sus pendientes esta en la [auditoria de entrega](entrega/auditoria-rubrica.md).

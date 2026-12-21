@@ -1,5 +1,8 @@
 # Evidencia de verificación RF-26 a RF-28
 
+> Registro histórico de la verificación de esa intervención; para el estado vigente y evidencia posterior, consulta `docs/entrega/matriz-trazabilidad.md`.
+
+
 Fecha: 2026-12-15. Entorno: Java 21, PostgreSQL 16.16 en `gestion_educativa_test`; Flyway validó cuatro migraciones y reportó esquema V4 actualizado.
 
 | Verificación | Resultado |

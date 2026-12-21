@@ -1,12 +1,12 @@
 # RF-26, RF-27 y RF-28: consulta académica externa
 
-**Estado local:** implementación del endpoint, consulta de solo lectura y persistencia de trazas. La integración productiva de `ConsumidoresApiContract` (Pedro) y los catálogos `PersonasConsultaContract`/`PeriodosConsultaContract` (Juan) sigue pendiente; sin esos adaptadores se responde `503`. Las pruebas usan sustitutos solo para esos contratos. Esquema actual: V4; no se agregaron migraciones.
+**Estado local:** el contrato de consumidor, `PersonasConsultaContract` y `PeriodosConsultaContract` tienen implementaciones productivas. La prueba de consulta todavía sustituye catálogos con adaptadores de prueba; ver matriz de trazabilidad.
 
 ## Endpoint
 
-`GET /api/v1/consultas-academicas/calificaciones?cedula={cedula}&periodo={codigo}`
+`GET /api/v1/consultas-academicas/calificacionesícedula={cedula}&periodo={codigo}`
 
-El transporte entrega identificador y credencial del consumidor mediante `Authorization: Basic`. La credencial decodificada se pasa directamente a `ConsumidoresApiContract.autenticarYAutorizar` con el permiso `permite_consulta_academica`; nunca se registra ni se devuelve. La interfaz de seguridad sigue siendo la autoridad para verificar identidad, estado y permiso. Si falta el adaptador, la API responde `503` de forma controlada.
+El transporte entrega identificador y credencial del consumidor mediante `Authorization: Basic`. La credencial decodificada se pasa directamente a `ConsumidoresApiContract.autenticarYAutorizar` con el permiso `permite_consulta_academica`; nunca se registra ni se devuelve. La interfaz productiva de consumidores verifica identidad, estado y permiso; la API responde `503` controlado si una dependencia requerida no está disponible.
 
 Esquema de respuesta `200` (los marcadores representan valores de datos reales):
 

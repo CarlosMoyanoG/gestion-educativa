@@ -2,7 +2,7 @@
 
 ## Estado y alcance
 
-Se implementó el flujo de persistencia, validación y consulta. La integración sigue **parcial**: en esta rama no hay beans de producción para `SeguridadContract` ni `AuditoriaContract`, así que las rutas responden 503 hasta integrar esos módulos. La verificación de persistencia PostgreSQL y de concurrencia queda pendiente porque Docker no está disponible en el entorno de esta intervención. No se cambió el esquema ni las migraciones V1–V4.
+Estado inicial de la rama: implementación parcial. En la integración final se conectaron los contratos productivos de seguridad y auditoría y se verificó persistencia PostgreSQL. La matriz de trazabilidad registra los casos aún pendientes; el esquema vigente es V5 y no se alteraron V1-V4.
 
 `configuracion_evaluacion` es la fuente de escalas, componentes y versión. Una creación nueva conserva las versiones anteriores, las desactiva y activa una versión nueva en la misma transacción. La fila de grupo se bloquea con `PESSIMISTIC_WRITE`; la desactivación se vacía antes de guardar la nueva configuración por el índice único parcial. Los campos de escala y versión duplicados en `grupo` se sincronizan en esa transacción.
 

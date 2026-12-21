@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import java.net.URI;
@@ -14,16 +16,21 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import java.util.UUID;
 
 @ActiveProfiles("test")
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureMockMvc(addFilters = false)
 class GestionEducativaApplicationTests {
     @LocalServerPort int port;
     @Autowired PerfilRepository perfiles;
     @Autowired JdbcTemplate jdbc;
+    @Autowired MockMvc mockMvc;
 
     @Test void contextLoads() { }
 
@@ -46,6 +53,11 @@ class GestionEducativaApplicationTests {
         var wrongMethod = client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+port+"/api/v1/health")).POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
         assertThat(missing.statusCode()).isEqualTo(401);
         assertThat(wrongMethod.statusCode()).isEqualTo(403);
+    }
+
+    @Test void dispatcherStillReturnsNotFoundAndMethodNotAllowedAfterSecurity() throws Exception {
+        mockMvc.perform(get("/api/v1/not-a-route")).andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/v1/health")).andExpect(status().isMethodNotAllowed());
     }
 
     @Test @Transactional void profileUniqueConstraintIsEnforced() {

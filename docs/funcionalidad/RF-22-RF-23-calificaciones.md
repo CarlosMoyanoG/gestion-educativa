@@ -1,6 +1,6 @@
-﻿# RF-22 y RF-23: calificaciones
+# RF-22 y RF-23: calificaciones
 
-Estado: implementación parcial en la rama de trabajo; la integración productiva de seguridad y auditoría sigue pendiente. No se modificaron el esquema ni las migraciones V1–V4.
+Estado de la intervención inicial: parcial. La integración final incorpora contratos productivos de seguridad y auditoría; consulta la matriz para límites de aceptación.
 
 ## API
 
@@ -30,4 +30,4 @@ Swagger/OpenAPI se encuentra en `/swagger-ui.html` y `/v3/api-docs`. Las descrip
 
 La prueba `CalificacionControllerIntegrationTest` ejercita los endpoints contra PostgreSQL de pruebas con registros sintéticos revertidos por transacción. Los adaptadores de seguridad/auditoría son mocks solo en este contexto. Ejecutar `.mvnw.cmd --batch-mode --no-transfer-progress clean verify` (o `bash ./mvnw --batch-mode --no-transfer-progress clean verify`) con el perfil `test` y PostgreSQL en el puerto 5434. La base de desarrollo no se usa para pruebas.
 
-La integración efectiva con los módulos de seguridad y auditoría está pendiente. RF-24 se documenta en `RF-24-actas-rectificaciones.md`; RF-26 en adelante y las consultas de API académica externa no se implementan aquí. No se añadieron migraciones: el esquema V4 permite persistir el comportamiento descrito. La autorización efectiva depende de la política productiva de Pedro.
+Los contratos productivos de seguridad y auditoria estan conectados; la cobertura pendiente se detalla en la matriz. RF-24 se documenta en `RF-24-actas-rectificaciones.md`; RF-26 en adelante y las consultas de API academica externa estan fuera de este documento. No se anadieron migraciones; la implementacion integrada valida el esquema Flyway V5. La autorizacion se aplica mediante contratos productivos.

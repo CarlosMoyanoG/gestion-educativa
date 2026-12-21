@@ -16,7 +16,7 @@ import java.util.Map;
 
 /** Read-only projection over the owning modules' tables; published-only values are mapped to the API contract. */
 @Service
-public class ConsultaAcademicaCompletaService implements ConsultaAcademicaCompletaContract {
+public class ConsultaAcademicaCompletaService implements ConsultaAcademicaCompletaContract, NotasPublicadasContract {
     private final JdbcTemplate jdbc;
 
     public ConsultaAcademicaCompletaService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
@@ -63,6 +63,27 @@ public class ConsultaAcademicaCompletaService implements ConsultaAcademicaComple
         List<AsignaturaAcademicaRef> result = subjects.values().stream().map(SubjectRows::toContract).toList();
         return new ConsultaAcademicaCompletaRef(idSolicitud, OffsetDateTime.now(ZoneOffset.UTC), idEstudiante,
                 idPeriodo, result);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NotaPublicadaRef> consultarNotasPublicadas(String idEstudiante, Integer idPeriodo) {
+        String sql = """
+                SELECT a.codigo AS codigo_asignatura, a.nombre AS nombre_asignatura,
+                       g.codigo AS codigo_grupo, nf.valor
+                FROM nota_final nf
+                JOIN detalle_matricula dm ON dm.id_detalle = nf.id_detalle
+                    AND dm.id_grupo = nf.id_grupo
+                JOIN grupo g ON g.id_grupo = dm.id_grupo AND g.id_periodo = dm.id_periodo
+                JOIN asignatura a ON a.id_asignatura = g.id_asignatura
+                WHERE dm.id_estudiante = ? AND dm.id_periodo = ? AND nf.estado = 'publicada'
+                  AND nf.valor IS NOT NULL
+                ORDER BY a.codigo, g.codigo
+                """;
+        return jdbc.query(sql, (rs, rowNum) -> new NotaPublicadaRef(
+                rs.getString("codigo_asignatura"), rs.getString("nombre_asignatura"),
+                rs.getString("codigo_grupo"), EstadoNotaConsulta.publicada,
+                rs.getBigDecimal("valor")), idEstudiante, idPeriodo);
     }
 
     private static String rsValue(java.sql.ResultSet rs, String column) {

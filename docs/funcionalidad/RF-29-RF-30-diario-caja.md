@@ -1,6 +1,6 @@
 # RF-29 y RF-30: diario de caja y contabilización automática
 
-**Responsable:** Carlos Moyano · **Estado:** implementación local; integración productiva pendiente · **Esquema:** Flyway V4
+**Responsable:** Carlos Moyano | **Integration status:** partial; production contracts connected, full persistence test pending | **Schema:** Flyway V5
 
 ## API
 
@@ -39,6 +39,6 @@ Para una venta por servicio educativo, `servicioEducativo` debe ser `true` y `co
 
 ## Respuestas y dependencias
 
-OpenAPI documenta `200`, `400`, `401`, `403`, `404`, `409`, `422` y `503`. La autorización y auditoría se solicitan mediante los contratos existentes. Al momento de esta implementación faltan los adaptadores productivos de seguridad, auditoría, cuentas activas y emisión de comprobantes; no se añaden sustitutos de producción. La operación falla de forma controlada con `503` cuando una dependencia obligatoria no está integrada. Las pruebas de integración sustituyen esos contratos con dobles exclusivos de test; la persistencia financiera se comprueba contra PostgreSQL.
+OpenAPI documenta los códigos HTTP previstos. La integración final conecta contratos productivos de seguridad, auditoría, cuentas activas y emisión de comprobantes. La operación mantiene `503` controlado cuando falta una dependencia real. Sigue pendiente la prueba integral de persistencia de caja, comprobante y asiento con esos adaptadores.
 
 Esta entrega cubre el registro y la consulta individual del diario de caja. No implementa el reporte Libro Diario RF-31.
