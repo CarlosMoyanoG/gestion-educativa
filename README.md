@@ -59,7 +59,7 @@ bash ./mvnw spring-boot:run
 
 Los valores mostrados son los predeterminados locales de Compose, no credenciales de producción. Para cambiarlos, configura `.env` a partir de `.env.example`; no publiques secretos.
 
-Flyway administra el esquema y las migraciones locales vigentes son V1–V4. Hibernate valida el esquema (`ddl-auto=validate`), sin actualizarlo automáticamente. Para bases vacías, Flyway aplica las cuatro migraciones al arrancar.
+Flyway administra el esquema y las migraciones locales vigentes son V1–V5. Hibernate valida el esquema (`ddl-auto=validate`), sin actualizarlo automáticamente. Para bases vacías, Flyway aplica las cinco migraciones al arrancar. V5 añade el detalle de los certificados.
 
 ## Ejecutar pruebas
 
@@ -110,9 +110,6 @@ Los cambios se integran mediante Pull Requests hacia `main`; GitHub Actions es e
 - [Estrategia de pruebas](docs/pruebas/estrategia-pruebas.md) · [matriz de aceptación](docs/pruebas/matriz-aceptacion.md)
 - [Uso de IA](docs/ia/README.md)
 
-Para detener bases sin eliminar datos ni volúmenes:
+Consulta [docs/](docs/README.md) para SRS, SDD, modelo, contratos, casos de prueba, planificación y declaraciones de IA. Para ramas, Issues, revisiones, PR y commits, sigue [docs/desarrollo/guia-git.md](docs/desarrollo/guia-git.md).
 
-```bash
-docker compose stop postgres
-docker compose --profile test stop postgres-test
-```
+Detén contenedores sin borrar sus datos con `docker compose stop postgres` y `docker compose --profile test stop postgres-test`.

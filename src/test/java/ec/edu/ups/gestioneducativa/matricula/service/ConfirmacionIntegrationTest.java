@@ -30,7 +30,7 @@ class ConfirmacionIntegrationTest {
     @Autowired PasswordEncoder encoder;
     @MockitoBean PersonasConsultaContract personas;
     @MockitoSpyBean OfertaAcademicaConsultaContract oferta;
-    @MockitoBean RubrosConsultaContract rubros;
+    @MockitoSpyBean RubrosConsultaContract rubros;
     @MockitoSpyBean AuditoriaContract auditoria;
 
     final String clave = UUID.randomUUID().toString();
@@ -84,7 +84,7 @@ class ConfirmacionIntegrationTest {
                 insert into rubro(id_periodo,id_cuenta,codigo,concepto,importe,vigencia_inicio,vigencia_fin)
                 values (?,?,'R','Prueba',12.35,current_date-30,current_date+30) returning id_rubro
                 """, periodo, cuenta);
-        when(rubros.buscarRubrosAplicables(eq(periodo), any())).thenReturn(aplicables());
+        doReturn(aplicables()).when(rubros).buscarRubrosAplicables(eq(periodo), any());
     }
 
     List<RubroRef> aplicables() {

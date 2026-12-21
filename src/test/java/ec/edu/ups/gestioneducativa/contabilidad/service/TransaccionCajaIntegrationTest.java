@@ -301,7 +301,7 @@ class TransaccionCajaIntegrationTest {
     static class AdaptadoresPrueba {
         @Bean @Primary SeguridadContract security() { return mock(SeguridadContract.class); }
         @Bean @Primary AuditoriaContract audit() { return mock(AuditoriaContract.class); }
-        @Bean CuentasActivasContract activeAccounts() { return mock(CuentasActivasContract.class); }
+        @Bean @Primary CuentasActivasContract activeAccounts() { return mock(CuentasActivasContract.class); }
         @Bean @Primary EmisionComprobanteContract receiptIssuer() { return mock(EmisionComprobanteContract.class); }
     }
 }
