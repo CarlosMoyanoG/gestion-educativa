@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -298,9 +299,9 @@ class TransaccionCajaIntegrationTest {
 
     @TestConfiguration
     static class AdaptadoresPrueba {
-        @Bean SeguridadContract security() { return mock(SeguridadContract.class); }
-        @Bean AuditoriaContract audit() { return mock(AuditoriaContract.class); }
+        @Bean @Primary SeguridadContract security() { return mock(SeguridadContract.class); }
+        @Bean @Primary AuditoriaContract audit() { return mock(AuditoriaContract.class); }
         @Bean CuentasActivasContract activeAccounts() { return mock(CuentasActivasContract.class); }
-        @Bean EmisionComprobanteContract receiptIssuer() { return mock(EmisionComprobanteContract.class); }
+        @Bean @Primary EmisionComprobanteContract receiptIssuer() { return mock(EmisionComprobanteContract.class); }
     }
 }

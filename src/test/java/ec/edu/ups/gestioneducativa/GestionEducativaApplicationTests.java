@@ -40,12 +40,12 @@ class GestionEducativaApplicationTests {
         assertThat(swagger.statusCode()).isEqualTo(200); assertThat(api.statusCode()).isEqualTo(200); assertThat(api.body()).contains("/api/v1/health");
     }
 
-    @Test void unknownRouteAndUnsupportedMethodKeepClientHttpStatuses() throws Exception {
+    @Test void unauthenticatedUnknownRouteAndPostWithoutCsrfAreRejectedBeforeDispatch() throws Exception {
         var client = HttpClient.newHttpClient();
         var missing = client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+port+"/api/v1/not-a-route")).GET().build(), HttpResponse.BodyHandlers.ofString());
         var wrongMethod = client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+port+"/api/v1/health")).POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
-        assertThat(missing.statusCode()).isEqualTo(404);
-        assertThat(wrongMethod.statusCode()).isEqualTo(405);
+        assertThat(missing.statusCode()).isEqualTo(401);
+        assertThat(wrongMethod.statusCode()).isEqualTo(403);
     }
 
     @Test @Transactional void profileUniqueConstraintIsEnforced() {

@@ -18,6 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -424,7 +425,7 @@ class CalificacionControllerIntegrationTest {
 
     @TestConfiguration(proxyBeanMethods = false)
     static class AdaptadoresDePrueba {
-        @Bean SeguridadContract seguridadCalificacionesDePrueba() { return mock(SeguridadContract.class); }
-        @Bean AuditoriaContract auditoriaCalificacionesDePrueba() { return mock(AuditoriaContract.class); }
+        @Bean @Primary SeguridadContract seguridadCalificacionesDePrueba() { return mock(SeguridadContract.class); }
+        @Bean @Primary AuditoriaContract auditoriaCalificacionesDePrueba() { return mock(AuditoriaContract.class); }
     }
 }

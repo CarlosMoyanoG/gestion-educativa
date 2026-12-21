@@ -17,6 +17,8 @@ public class Usuario {
     @Column(name="correo", nullable=false, unique=true, length=120) String correo;
     @Column(name="activo", nullable=false) Boolean activo = true;
     @Column(name="hash_contrasena", nullable=false, length=255) String hashContrasena;
+    @Column(name = "id_estudiante", length = 20) String idEstudiante;
+    @Column(name = "id_docente", length = 20) String idDocente;
     @ManyToOne(fetch=FetchType.LAZY, optional=false)
     @JoinColumn(name="id_perfil", referencedColumnName="id_perfil", insertable=false, updatable=false)
     Perfil perfil;
@@ -39,5 +41,9 @@ public class Usuario {
     public void setHashContrasena(String hashContrasena) { this.hashContrasena = hashContrasena; }
     public Perfil getPerfil() { return perfil; }
     public void setPerfil(Perfil perfil) { this.perfil = perfil; }
+    public String getIdEstudiante() {return idEstudiante;}
+    public void setIdEstudiante(String idEstudiante) {this.idEstudiante = idEstudiante;}
+    public String getIdDocente() {return idDocente;}
+    public void setIdDocente(String idDocente) {this.idDocente = idDocente;}
 }
 
