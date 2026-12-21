@@ -29,8 +29,7 @@ class ConfirmacionIntegrationTest {
     @Autowired JdbcTemplate db;
     @Autowired PasswordEncoder encoder;
     @MockitoBean PersonasConsultaContract personas;
-    @MockitoBean PeriodosConsultaContract periodos;
-    @MockitoBean OfertaAcademicaConsultaContract oferta;
+    @MockitoSpyBean OfertaAcademicaConsultaContract oferta;
     @MockitoBean RubrosConsultaContract rubros;
     @MockitoSpyBean AuditoriaContract auditoria;
 
@@ -70,8 +69,7 @@ class ConfirmacionIntegrationTest {
                 values (?,current_date-30,current_date+30,'ACTIVO') returning id_periodo
                 """, codigo);
         var hoy = LocalDate.now();
-        when(periodos.buscarPeriodo(periodo)).thenReturn(Optional.of(
-                new PeriodoRef(periodo, codigo, hoy.minusDays(30), hoy.plusDays(30), true)));
+
         plan = valor("insert into plan_estudio(codigo,vigencia_inicio,vigencia_fin) values (?,current_date,current_date+30) returning id_plan", codigo);
         nivel = valor("insert into nivel(id_plan,numero,nombre) values (?,1,'I') returning id_nivel", plan);
         materia = valor("insert into asignatura(id_nivel,codigo,nombre,carga_horaria) values (?,?,'A',1) returning id_asignatura", nivel, codigo);
