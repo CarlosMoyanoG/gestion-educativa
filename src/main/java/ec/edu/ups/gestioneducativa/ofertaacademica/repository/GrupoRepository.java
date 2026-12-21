@@ -1,4 +1,4 @@
-﻿package ec.edu.ups.gestioneducativa.ofertaacademica.repository;
+package ec.edu.ups.gestioneducativa.ofertaacademica.repository;
 
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.Grupo;
 import org.springframework.data.jpa.repository.JpaRepository;

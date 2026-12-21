@@ -1,4 +1,4 @@
-﻿package ec.edu.ups.gestioneducativa.ofertaacademica.dto;
+package ec.edu.ups.gestioneducativa.ofertaacademica.dto;
 
 public record GrupoResponse(
         Integer idGrupo,

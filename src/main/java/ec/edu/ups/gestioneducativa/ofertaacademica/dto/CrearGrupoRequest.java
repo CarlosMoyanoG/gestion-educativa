@@ -1,4 +1,4 @@
-﻿package ec.edu.ups.gestioneducativa.ofertaacademica.dto;
+package ec.edu.ups.gestioneducativa.ofertaacademica.dto;
 
 import ec.edu.ups.gestioneducativa.ofertaacademica.model.ModalidadGrupo;
 import jakarta.validation.constraints.NotBlank;
