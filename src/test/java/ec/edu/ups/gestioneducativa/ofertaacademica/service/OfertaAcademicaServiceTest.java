@@ -1,4 +1,4 @@
-﻿package ec.edu.ups.gestioneducativa.ofertaacademica.service;
+package ec.edu.ups.gestioneducativa.ofertaacademica.service;
 
 import ec.edu.ups.gestioneducativa.common.exception.BusinessRuleException;
 import ec.edu.ups.gestioneducativa.common.exception.ConflictException;

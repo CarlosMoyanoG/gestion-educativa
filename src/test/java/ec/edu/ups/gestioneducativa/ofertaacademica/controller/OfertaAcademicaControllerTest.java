@@ -1,4 +1,4 @@
-﻿package ec.edu.ups.gestioneducativa.ofertaacademica.controller;
+package ec.edu.ups.gestioneducativa.ofertaacademica.controller;
 
 import ec.edu.ups.gestioneducativa.common.contract.SeguridadContract;
 import ec.edu.ups.gestioneducativa.ofertaacademica.dto.CrearAsignaturaRequest;
