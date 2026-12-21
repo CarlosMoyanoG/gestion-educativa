@@ -41,6 +41,21 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, "Recurso no encontrado", e.getMessage(), r);
     }
 
+    @ExceptionHandler(AuthenticationRequiredException.class)
+    public ProblemDetail unauthenticated(AuthenticationRequiredException e, HttpServletRequest r) {
+        return problem(HttpStatus.UNAUTHORIZED, "Autenticación requerida", e.getMessage(), r);
+    }
+
+    @ExceptionHandler(AuthorizationDeniedException.class)
+    public ProblemDetail forbidden(AuthorizationDeniedException e, HttpServletRequest r) {
+        return problem(HttpStatus.FORBIDDEN, "Operación no autorizada", e.getMessage(), r);
+    }
+
+    @ExceptionHandler(DependencyUnavailableException.class)
+    public ProblemDetail dependencyUnavailable(DependencyUnavailableException e, HttpServletRequest r) {
+        return problem(HttpStatus.SERVICE_UNAVAILABLE, "Dependencia no disponible", e.getMessage(), r);
+    }
+
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail conflict(ConflictException e, HttpServletRequest r) {
         return problem(HttpStatus.CONFLICT, "Conflicto", e.getMessage(), r);
