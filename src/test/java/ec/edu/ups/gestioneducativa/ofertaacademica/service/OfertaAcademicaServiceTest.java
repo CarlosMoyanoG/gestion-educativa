@@ -1099,4 +1099,80 @@ class OfertaAcademicaServiceTest {
         assertEquals(1, gruposPeriodo.size());
         assertEquals(1, gruposPeriodo.get(0).idGrupo());
     }
+
+    @Test
+    void registrarSesion_deberiaRechazarFechasInvertidas() {
+        CrearSesionRequest request = new CrearSesionRequest(
+                1,
+                null,
+                (short) 1,
+                LocalDate.of(2026, 7, 31),
+                LocalDate.of(2026, 3, 1),
+                LocalTime.of(8, 0),
+                LocalTime.of(10, 0),
+                false
+        );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setCupo(30);
+
+        when(grupoRepository.findById(1))
+                .thenReturn(Optional.of(grupo));
+
+        assertThrows(
+                BusinessRuleException.class,
+                () -> service.registrarSesion(request)
+        );
+
+        verify(sesionRepository, never()).save(any(Sesion.class));
+    }
+
+    @Test
+    void registrarSesion_deberiaRechazarHorasInvalidas() {
+        CrearSesionRequest request = new CrearSesionRequest(
+                1,
+                null,
+                (short) 1,
+                LocalDate.of(2026, 3, 1),
+                LocalDate.of(2026, 7, 31),
+                LocalTime.of(10, 0),
+                LocalTime.of(8, 0),
+                false
+        );
+
+        Grupo grupo = new Grupo();
+        grupo.setIdGrupo(1);
+        grupo.setCupo(30);
+
+        when(grupoRepository.findById(1))
+                .thenReturn(Optional.of(grupo));
+
+        assertThrows(
+                BusinessRuleException.class,
+                () -> service.registrarSesion(request)
+        );
+
+        verify(sesionRepository, never()).save(any(Sesion.class));
+    }
+
+    @Test
+    void buscarGrupo_deberiaDevolverVacioCuandoNoExiste() {
+        when(grupoRepository.findById(99))
+                .thenReturn(Optional.empty());
+
+        var resultado = service.buscarGrupo(99);
+
+        assertTrue(resultado.isEmpty());
+    }
+
+    @Test
+    void buscarGrupos_deberiaDevolverListaVaciaCuandoNoHayGrupos() {
+        when(grupoRepository.findByIdPeriodo(99))
+                .thenReturn(List.of());
+
+        var resultado = service.buscarGrupos(99);
+
+        assertTrue(resultado.isEmpty());
+    }
 }

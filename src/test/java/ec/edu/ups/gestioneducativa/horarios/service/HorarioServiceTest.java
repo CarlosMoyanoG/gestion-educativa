@@ -53,6 +53,146 @@ class HorarioServiceTest {
     private HorarioService service;
 
     @Test
+    void consultarHorarioEstudiante_deberiaIgnorarGruposDeOtroPeriodo() {
+        GrupoRef grupoOtroPeriodo = new GrupoRef(
+                10, "MAT01", "Matematicas",
+                20, "G1", 2, "2026-B", 25, List.of()
+        );
+
+        when(periodoRepository.findById(1))
+                .thenReturn(Optional.of(crearPeriodo()));
+
+        when(matriculasContract.consultarGruposConfirmados("EST01", 1))
+                .thenReturn(List.of(grupoOtroPeriodo));
+
+        HorarioResponse resultado =
+                service.consultarHorarioEstudiante("EST01", 1);
+
+        assertTrue(resultado.sesiones().isEmpty());
+
+        verify(sesionRepository, never()).findByIdGrupo(20);
+    }
+
+    @Test
+    void consultarHorarioEstudiante_deberiaIgnorarSesionesFueraDelPeriodo() {
+        PeriodoLectivo periodo = crearPeriodo();
+        Grupo grupo = crearGrupo();
+
+        GrupoRef grupoRef = new GrupoRef(
+                10, "MAT01", "Matematicas",
+                20, "G1", 1, "2026-A", 25, List.of()
+        );
+
+        Sesion sesionFueraPeriodo = crearSesion(
+                grupo,
+                102,
+                LocalDate.of(2026, 7, 1),
+                LocalDate.of(2026, 7, 31)
+        );
+
+        when(periodoRepository.findById(1))
+                .thenReturn(Optional.of(periodo));
+
+        when(matriculasContract.consultarGruposConfirmados("EST01", 1))
+                .thenReturn(List.of(grupoRef));
+
+        when(sesionRepository.findByIdGrupo(20))
+                .thenReturn(List.of(sesionFueraPeriodo));
+
+        HorarioResponse resultado =
+                service.consultarHorarioEstudiante("EST01", 1);
+
+        assertTrue(resultado.sesiones().isEmpty());
+    }
+
+    @Test
+    void consultarHorarioDocente_deberiaIgnorarAsignacionesFueraDelPeriodo() {
+        PeriodoLectivo periodo = crearPeriodo();
+
+        AsignacionDocente asignacion = crearAsignacion(
+                LocalDate.of(2026, 7, 1),
+                LocalDate.of(2026, 12, 31)
+        );
+
+        when(periodoRepository.findById(1))
+                .thenReturn(Optional.of(periodo));
+
+        when(docenteRepository.existsById("DOC01"))
+                .thenReturn(true);
+
+        when(asignacionDocenteRepository.findByIdDocente("DOC01"))
+                .thenReturn(List.of(asignacion));
+
+        HorarioResponse resultado =
+                service.consultarHorarioDocente("DOC01", 1);
+
+        assertTrue(resultado.sesiones().isEmpty());
+
+        verify(grupoRepository, never()).findById(20);
+    }
+
+    @Test
+    void consultarHorarioDocente_deberiaIgnorarGrupoInexistente() {
+        PeriodoLectivo periodo = crearPeriodo();
+
+        AsignacionDocente asignacion = crearAsignacion(
+                LocalDate.of(2026, 1, 1),
+                LocalDate.of(2026, 6, 30)
+        );
+
+        when(periodoRepository.findById(1))
+                .thenReturn(Optional.of(periodo));
+
+        when(docenteRepository.existsById("DOC01"))
+                .thenReturn(true);
+
+        when(asignacionDocenteRepository.findByIdDocente("DOC01"))
+                .thenReturn(List.of(asignacion));
+
+        when(grupoRepository.findById(20))
+                .thenReturn(Optional.empty());
+
+        HorarioResponse resultado =
+                service.consultarHorarioDocente("DOC01", 1);
+
+        assertTrue(resultado.sesiones().isEmpty());
+    }
+
+    @Test
+    void consultarHorarioEstudiante_deberiaRechazarPeriodoInexistente() {
+        when(periodoRepository.findById(99))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.consultarHorarioEstudiante("EST01", 99)
+        );
+
+        verifyNoInteractions(matriculasContract);
+    }
+
+    @Test
+    void consultarHorarioGrupo_deberiaDevolverListaVaciaCuandoNoHaySesiones() {
+        PeriodoLectivo periodo = crearPeriodo();
+        Grupo grupo = crearGrupo();
+
+        when(periodoRepository.findById(1))
+                .thenReturn(Optional.of(periodo));
+
+        when(grupoRepository.findById(20))
+                .thenReturn(Optional.of(grupo));
+
+        when(sesionRepository.findByIdGrupo(20))
+                .thenReturn(List.of());
+
+        HorarioResponse resultado =
+                service.consultarHorarioGrupo(20, 1);
+
+        assertTrue(resultado.sesiones().isEmpty());
+        assertEquals("2026-A", resultado.codigoPeriodo());
+    }
+
+    @Test
     void consultarHorarioEstudiante_deberiaObtenerGruposConfirmados() {
         PeriodoLectivo periodo = crearPeriodo();
         Grupo grupo = crearGrupo();
