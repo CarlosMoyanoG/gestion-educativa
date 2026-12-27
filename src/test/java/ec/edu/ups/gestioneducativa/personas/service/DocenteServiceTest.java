@@ -305,4 +305,118 @@ class DocenteServiceTest {
         verify(repository).existsById("DOC-003");
         verify(repository).existsByCedula("0101234568");
     }
+
+    @Test
+    void rechazaNombresVacios() {
+        CrearDocenteRequest request = new CrearDocenteRequest(
+                "DOC-004", " ", "Moyano", "carlos@email.com",
+                "ACTIVO", "Ingenieria", "0101234567"
+        );
+
+        assertThatThrownBy(() -> service.registrarDocente(request))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaApellidosVacios() {
+        CrearDocenteRequest request = new CrearDocenteRequest(
+                "DOC-005", "Carlos", " ", "carlos@email.com",
+                "ACTIVO", "Ingenieria", "0101234567"
+        );
+
+        assertThatThrownBy(() -> service.registrarDocente(request))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+
+    @Test
+    void rechazaIdentificadorDemasiadoLargo() {
+        CrearDocenteRequest request = new CrearDocenteRequest(
+                "123456789012345678901", "Carlos", "Moyano",
+                "carlos@email.com", "ACTIVO", "Ingenieria", null
+        );
+
+        assertThatThrownBy(() -> service.registrarDocente(request))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaNombresDemasiadoLargos() {
+        CrearDocenteRequest request = new CrearDocenteRequest(
+                "DOC-006", "N".repeat(81), "Moyano",
+                "carlos@email.com", "ACTIVO", "Ingenieria", null
+        );
+
+        assertThatThrownBy(() -> service.registrarDocente(request))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaApellidosDemasiadoLargos() {
+        CrearDocenteRequest request = new CrearDocenteRequest(
+                "DOC-007", "Carlos", "A".repeat(81),
+                "carlos@email.com", "ACTIVO", "Ingenieria", null
+        );
+
+        assertThatThrownBy(() -> service.registrarDocente(request))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaCorreoDemasiadoLargo() {
+        CrearDocenteRequest request = new CrearDocenteRequest(
+                "DOC-008", "Carlos", "Moyano", "c".repeat(121),
+                "ACTIVO", "Ingenieria", null
+        );
+
+        assertThatThrownBy(() -> service.registrarDocente(request))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaAreaAcademicaDemasiadoLarga() {
+        CrearDocenteRequest request = new CrearDocenteRequest(
+                "DOC-009", "Carlos", "Moyano", "carlos@email.com",
+                "ACTIVO", "A".repeat(81), null
+        );
+
+        assertThatThrownBy(() -> service.registrarDocente(request))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaCedulaDemasiadoLarga() {
+        CrearDocenteRequest request = new CrearDocenteRequest(
+                "DOC-010", "Carlos", "Moyano", "carlos@email.com",
+                "ACTIVO", "Ingenieria", "12345678901"
+        );
+
+        assertThatThrownBy(() -> service.registrarDocente(request))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+
+    @Test
+    void rechazaBusquedaPorIdentificadorInexistente() {
+        when(repository.findById("DOC-999"))
+                .thenReturn(java.util.Optional.empty());
+
+        assertThatThrownBy(() -> service.buscarPorIdentificador("DOC-999"))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+        verify(repository).findById("DOC-999");
+    }
+
+    @Test
+    void buscaApellidosSinResultados() {
+        when(repository.findByApellidosContainingIgnoreCase("Inexistente"))
+                .thenReturn(java.util.List.of());
+
+        var resultado = service.buscarPorApellidos("Inexistente");
+
+        assertThat(resultado).isEmpty();
+
+        verify(repository)
+                .findByApellidosContainingIgnoreCase("Inexistente");
+    }
 }

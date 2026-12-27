@@ -192,4 +192,92 @@ class EstudianteServiceTest {
         assertThatThrownBy(() -> service.consultarFicha("EST-999"))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    @Test
+    void rechazaRegistroConEstudianteNulo() {
+        assertThatThrownBy(() -> service.registrarEstudiante(null))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaNombresVacios() {
+        Estudiante estudiante = crearEstudiante();
+        estudiante.setNombres(" ");
+
+        assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaApellidosVacios() {
+        Estudiante estudiante = crearEstudiante();
+        estudiante.setApellidos(" ");
+
+        assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaFechaNacimientoNula() {
+        Estudiante estudiante = crearEstudiante();
+        estudiante.setFechaNacimiento(null);
+
+        assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaEstudianteSinDocumentoDeIdentificacion() {
+        Estudiante estudiante = crearEstudiante();
+        estudiante.setCedula(null);
+        estudiante.setTipoDocumento(null);
+        estudiante.setNumeroDocumento(null);
+
+        assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void rechazaDocumentoAlternativoIncompleto() {
+        Estudiante estudiante = crearEstudiante();
+        estudiante.setCedula(null);
+        estudiante.setTipoDocumento("PASAPORTE");
+        estudiante.setNumeroDocumento(null);
+
+        assertThatThrownBy(() -> service.registrarEstudiante(estudiante))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void buscaApellidosSinResultados() {
+        when(repository.findByApellidosContainingIgnoreCase("Inexistente"))
+                .thenReturn(List.of());
+
+        List<FichaEstudianteResponse> resultado =
+                service.buscarPorApellidos("Inexistente");
+
+        assertThat(resultado).isEmpty();
+    }
+
+    @Test
+    void rechazaConsultaFichaConIdentificadorVacio() {
+        assertThatThrownBy(() -> service.consultarFicha(" "))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void convierteDatosOpcionalesVaciosEnNulosAlRegistrar() {
+        Estudiante estudiante = crearEstudiante();
+        estudiante.setTelefono(" ");
+        estudiante.setCorreo("juan@email.com");
+
+        when(repository.save(any(Estudiante.class)))
+                .thenReturn(estudiante);
+
+        service.registrarEstudiante(estudiante);
+
+        assertThat(estudiante.getTelefono()).isNull();
+        assertThat(estudiante.getCorreo()).isEqualTo("juan@email.com");
+        verify(repository).save(estudiante);
+    }
 }
