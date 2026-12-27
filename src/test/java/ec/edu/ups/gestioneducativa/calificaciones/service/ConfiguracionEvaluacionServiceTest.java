@@ -128,6 +128,63 @@ class ConfiguracionEvaluacionServiceTest {
         verify(configuraciones, never()).saveAndFlush(any());
     }
 
+    @Test void consultaConfiguracionActivaConSusComponentes() {
+        ConfiguracionEvaluacion activa = configuracion(10, 2, true);
+        var componente = new ec.edu.ups.gestioneducativa.calificaciones.model.ComponenteEvaluacion();
+        componente.setIdComponente(71);
+        componente.setIdConfiguracion(55);
+        componente.setIdGrupo(10);
+        componente.setNombre("Parcial");
+        componente.setPeso(new BigDecimal("100.00"));
+        when(grupos.existsById(10)).thenReturn(true);
+        when(configuraciones.findByIdGrupoAndActivaTrue(10)).thenReturn(Optional.of(activa));
+        when(componentes.findByIdConfiguracionOrderByIdComponente(55)).thenReturn(List.of(componente));
+
+        var resultado = servicio.activa(10);
+
+        assertThat(resultado.version()).isEqualTo(2);
+        assertThat(resultado.activa()).isTrue();
+        assertThat(resultado.componentes()).singleElement().satisfies(item -> {
+            assertThat(item.idComponente()).isEqualTo(71);
+            assertThat(item.peso()).isEqualByComparingTo("100.00");
+        });
+        verify(acceso).exigir("calificaciones", "consultar");
+    }
+
+    @Test void devuelveHistorialEnElOrdenDelRepositorio() {
+        ConfiguracionEvaluacion reciente = configuracion(10, 2, true);
+        ConfiguracionEvaluacion antigua = configuracion(10, 1, false);
+        when(grupos.existsById(10)).thenReturn(true);
+        when(configuraciones.findByIdGrupoOrderByVersionDesc(10)).thenReturn(List.of(reciente, antigua));
+        when(componentes.findByIdConfiguracionOrderByIdComponente(any())).thenReturn(List.of());
+
+        var resultado = servicio.historial(10);
+
+        assertThat(resultado).extracting(item -> item.version()).containsExactly(2, 1);
+        assertThat(resultado).extracting(item -> item.activa()).containsExactly(true, false);
+    }
+
+    @Test void activaRechazaGrupoInexistenteAntesDeConsultarConfiguracion() {
+        when(grupos.existsById(99)).thenReturn(false);
+
+        assertThatThrownBy(() -> servicio.activa(99))
+                .isInstanceOf(ec.edu.ups.gestioneducativa.common.exception.ResourceNotFoundException.class);
+
+        verify(configuraciones, never()).findByIdGrupoAndActivaTrue(99);
+    }
+
+    private ConfiguracionEvaluacion configuracion(Integer idGrupo, Integer version, boolean activa) {
+        ConfiguracionEvaluacion configuracion = new ConfiguracionEvaluacion();
+        configuracion.setIdConfiguracion(55);
+        configuracion.setIdGrupo(idGrupo);
+        configuracion.setVersion(version);
+        configuracion.setEscalaMin(BigDecimal.ZERO.setScale(2));
+        configuracion.setEscalaMax(new BigDecimal("100.00"));
+        configuracion.setActiva(activa);
+        configuracion.setIdUsuario(7);
+        return configuracion;
+    }
+
     private ConfiguracionEvaluacionSolicitud solicitud(String min, String max, String... pesos) {
         var items = new java.util.ArrayList<ComponenteEvaluacionSolicitud>();
         for (int i = 0; i < pesos.length; i++) items.add(new ComponenteEvaluacionSolicitud("Componente " + i, new BigDecimal(pesos[i])));
