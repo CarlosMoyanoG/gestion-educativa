@@ -1,5 +1,9 @@
 package ec.edu.ups.gestioneducativa.matricula.service;
 
+import ec.edu.ups.gestioneducativa.seguridad.model.*;
+import ec.edu.ups.gestioneducativa.matricula.model.*;
+import jakarta.persistence.EntityManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import com.jayway.jsonpath.JsonPath;
 import ec.edu.ups.gestioneducativa.common.contract.*;
 import org.junit.jupiter.api.*;
@@ -152,6 +156,14 @@ class ConfirmacionIntegrationTest {
     }
 
     @Test
+    void rubroNegativoImpideConfirmarSinConsumirCupos() throws Exception {
+        var invalido = new RubroRef(rubro, periodo, cuenta, "R", "Prueba", new BigDecimal("-0.01"));
+        doReturn(List.of(invalido)).when(rubros).buscarRubrosAplicables(eq(periodo), any());
+        assertThat(confirmar(uno, primero, ultimo)).isEqualTo(422);
+        comprobar(0, 0, 2, 1);
+    }
+
+    @Test
     void confirmaYRechazaDuplicadoYSinCupo() throws Exception {
         assertThat(confirmar(uno, ultimo, primero)).isEqualTo(201);
         assertThat(confirmar(uno, primero)).isEqualTo(409);
@@ -258,5 +270,161 @@ class ConfirmacionIntegrationTest {
                 .POST(HttpRequest.BodyPublishers.ofString("identificador=" + nombre + "&contrasena=" + clave)).build();
         assertThat(cliente.send(login, HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(204);
         return cliente;
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"validaciones", "confirmaciones"})
+    void catalogoCaidoDevuelve503SinEscrituras(String operacion) throws Exception {
+        when(personas.buscarEstudiante(uno)).thenThrow(new SeleccionService.CatalogoNoDisponible());
+        String ruta = "matriculas/" + operacion;
+        try (var cliente = clienteAutenticado(codigo)) {
+            String json = """
+                    {"idEstudiante":"%s","idPeriodo":%d,"grupos":[%d]}
+                    """.formatted(uno, periodo, primero);
+            var post = conCsrf(cliente, ruta).header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(json)).build();
+            var respuesta = cliente.send(post, HttpResponse.BodyHandlers.ofString());
+            assertThat(respuesta.statusCode()).isEqualTo(503);
+            assertThat(JsonPath.parse(respuesta.body()).<String>read("$.path")).isEqualTo("/api/v1/" + ruta);
+            comprobar(0, 0, 2, 1);
+        }
+    }
+
+    @Autowired EntityManager em;
+    @Autowired TransactionTemplate transaccion;
+
+    @Test
+    void relacionesDeSoloLecturaConservanLasClavesDeLaConfirmacion() throws Exception {
+        assertThat(confirmar(uno, primero)).isEqualTo(201);
+        int id = valor("select id_matricula from matricula where id_periodo=?", periodo);
+        int detalle = valor("select id_detalle from detalle_matricula where id_periodo=?", periodo);
+        var claveRubro = new MatriculaRubro.Key(id, rubro);
+        transaccion.executeWithoutResult(tx -> {
+            tx.setRollbackOnly();
+            var sesion = em.unwrap(org.hibernate.Session.class);
+            var cabecera = new Matricula();
+            cabecera.setIdMatricula(id);
+            var linea = new DetalleMatricula();
+            linea.setIdDetalle(detalle);
+            var m = sesion.getReference(cabecera);
+            var d = sesion.getReference(linea);
+            var r = em.find(MatriculaRubro.class, claveRubro);
+            m.setEstudiante(null);
+            m.setPeriodoLectivo(null);
+            m.setUsuario(null);
+            d.setMatricula(null);
+            d.setGrupo(null);
+            r.setMatricula(null);
+            r.setRubro(null);
+            em.flush();
+            em.clear();
+
+            m = em.find(Matricula.class, id);
+            d = em.find(DetalleMatricula.class, detalle);
+            r = em.find(MatriculaRubro.class, claveRubro);
+            assertThat(m.getIdMatricula()).isEqualTo(id);
+            assertThat(m.getNumero()).isEqualTo("MAT-" + id);
+            assertThat(m.getFecha()).isEqualTo(db.queryForObject(
+                    "select fecha from matricula where id_matricula=?", LocalDate.class, id));
+            assertThat(m.getIdEstudiante()).isEqualTo(uno);
+            assertThat(m.getEstudiante().getIdEstudiante()).isEqualTo(uno);
+            assertThat(m.getIdPeriodo()).isEqualTo(periodo);
+            assertThat(m.getPeriodoLectivo().getIdPeriodo()).isEqualTo(periodo);
+            assertThat(m.getIdUsuario()).isEqualTo(usuario);
+            assertThat(m.getUsuario().getIdUsuario()).isEqualTo(usuario);
+            assertThat(d.getIdMatricula()).isEqualTo(id);
+            assertThat(d.getIdPeriodo()).isEqualTo(periodo);
+            assertThat(d.getMatricula().getNumero()).isEqualTo(m.getNumero());
+            assertThat(d.getGrupo().getIdGrupo()).isEqualTo(primero);
+            assertThat(r.getIdMatricula()).isEqualTo(id);
+            assertThat(r.getIdPeriodo()).isEqualTo(periodo);
+            assertThat(r.getIdRubro()).isEqualTo(rubro);
+            assertThat(r.getImporteAplicado()).isEqualByComparingTo("12.35");
+            assertThat(r.getMatricula().getNumero()).isEqualTo(m.getNumero());
+            assertThat(r.getRubro().getIdRubro()).isEqualTo(rubro);
+        });
+    }
+
+    @Test
+    void persisteDetalleYRubroPorClavesEscalaresSinCargarCatalogos() throws Exception {
+        assertThat(confirmar(uno, primero)).isEqualTo(201);
+        int id = valor("select id_matricula from matricula where id_periodo=?", periodo);
+        transaccion.executeWithoutResult(tx -> {
+            tx.setRollbackOnly();
+            db.update("delete from matricula_rubro where id_matricula=?", id);
+            var d = new DetalleMatricula();
+            d.setIdMatricula(id);
+            d.setIdEstudiante(uno);
+            d.setIdPeriodo(periodo);
+            d.setIdGrupo(ultimo);
+            em.persist(d);
+            var r = new MatriculaRubro();
+            r.setIdMatricula(id);
+            r.setIdPeriodo(periodo);
+            r.setIdRubro(rubro);
+            r.setImporteAplicado(new BigDecimal("12.35"));
+            em.persist(r);
+            em.flush();
+            em.clear();
+            assertThat(em.find(DetalleMatricula.class, d.getIdDetalle()).getMatricula().getIdEstudiante())
+                    .isEqualTo(uno);
+            var aplicado = em.find(MatriculaRubro.class, new MatriculaRubro.Key(id, rubro));
+            assertThat(aplicado.getImporteAplicado()).isEqualByComparingTo("12.35");
+            assertThat(aplicado.getRubro().getIdPeriodo()).isEqualTo(periodo);
+        });
+        comprobar(1, 1, 1, 1);
+    }
+
+    @Test
+    void auditoriaConservaActorYPerfilAunqueSeDesvinculenLasAsociaciones() throws Exception {
+        var inicio = java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+        assertThat(confirmar(uno, primero)).isEqualTo(201);
+        int id = valor("select id_matricula from matricula where id_periodo=?", periodo);
+        long evento = db.queryForObject("""
+                select id_auditoria from auditoria where id_usuario=? and entidad='matricula'
+                """, Long.class, usuario);
+        transaccion.executeWithoutResult(tx -> {
+            tx.setRollbackOnly();
+            var sesion = em.unwrap(org.hibernate.Session.class);
+            var referencia = new Auditoria();
+            referencia.setIdAuditoria(evento);
+            var actor = new Usuario();
+            actor.setIdUsuario(usuario);
+            var rol = new Perfil();
+            rol.setIdPerfil(perfil);
+            var clave = new PermisoPerfil.Key(perfil, "matricula");
+            sesion.getReference(referencia).setUsuario(null);
+            sesion.getReference(actor).setPerfil(null);
+            sesion.getReference(rol).setNombre("nuevo-" + codigo);
+            em.find(PermisoPerfil.class, clave).setPerfil(null);
+            em.flush();
+            em.clear();
+
+            var a = em.find(Auditoria.class, evento);
+            assertThat(a.getIdAuditoria()).isEqualTo(evento);
+            assertThat(a.getOperacion()).isEqualTo("CONFIRMAR");
+            assertThat(a.getEntidad()).isEqualTo("matricula");
+            assertThat(a.getIdRegistro()).isEqualTo(Integer.toString(id));
+            assertThat(a.getFecha().toInstant()).isBetween(inicio, java.time.Instant.now());
+            assertThat(a.getIdUsuario()).isEqualTo(usuario);
+            assertThat(a.getUsuario().getIdentificador()).isEqualTo(codigo);
+            var asignado = a.getUsuario().getPerfil();
+            assertThat(asignado.getIdPerfil()).isEqualTo(perfil);
+            assertThat(asignado.getNombre()).isEqualTo("nuevo-" + codigo);
+            assertThat(em.find(PermisoPerfil.class, clave).getPerfil().getIdPerfil()).isEqualTo(perfil);
+        });
+        assertThat(db.queryForObject("select nombre from perfil where id_perfil=?", String.class, perfil))
+                .isEqualTo(codigo);
+    }
+
+    @Test
+    void claveDeRubroDistingueAmbasPartesDeLaIdentidad() {
+        var clave = new MatriculaRubro.Key(400, 500);
+        var importes = Map.of(clave, new BigDecimal("12.35"),
+                new MatriculaRubro.Key(401, 500), BigDecimal.ZERO);
+        assertThat(importes.get(new MatriculaRubro.Key(401, 500))).isEqualByComparingTo("0");
+        assertThat(importes.get(new MatriculaRubro.Key(400, 500))).isEqualByComparingTo("12.35");
+        assertThat(clave).isNotEqualTo(new MatriculaRubro.Key(401, 500))
+                .isNotEqualTo(new MatriculaRubro.Key(400, 501));
     }
 }

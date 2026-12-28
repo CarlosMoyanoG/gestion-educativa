@@ -16,11 +16,11 @@ class SeleccionServiceTest {
     final DetalleMatriculaRepository detalles = mock(DetalleMatriculaRepository.class);
     final LocalDate lunes = LocalDate.of(2026, 12, 14);
     SeleccionService servicio;
+    final PeriodosConsultaContract periodos = mock(PeriodosConsultaContract.class);
 
     @BeforeEach
     void preparar() {
         var personas = mock(PersonasConsultaContract.class);
-        var periodos = mock(PeriodosConsultaContract.class);
         when(personas.buscarEstudiante("E")).thenReturn(Optional.of(new EstudianteRef("E","1","A","B")));
         when(periodos.buscarPeriodo(1)).thenReturn(Optional.of(new PeriodoRef(1,"P",lunes,lunes.plusDays(30),true)));
         servicio = new SeleccionService(Optional.of(personas), Optional.of(periodos), Optional.of(oferta), detalles);
@@ -36,6 +36,28 @@ class SeleccionServiceTest {
 
     void validar(Integer... ids) {
         servicio.validar(new SeleccionRequest("E",1,List.of(ids)));
+    }
+
+    @Test void estudianteInexistenteDetieneLaSeleccion() {
+        var solicitud = new SeleccionRequest("OTRO", 1, List.of(1));
+        assertThatThrownBy(() -> servicio.validar(solicitud))
+                .isInstanceOf(ResourceNotFoundException.class).hasMessageContaining("Estudiante");
+        verifyNoInteractions(periodos, detalles, oferta);
+    }
+
+    @Test void periodoInactivoImpideConsultarGrupos() {
+        when(periodos.buscarPeriodo(1)).thenReturn(Optional.of(
+                new PeriodoRef(1, "P", lunes, lunes.plusDays(30), false)));
+        assertThatThrownBy(() -> validar(1))
+                .isInstanceOf(BusinessRuleException.class).hasMessageContaining("inactivo");
+        verifyNoInteractions(detalles, oferta);
+    }
+
+    @Test void distingueCatalogoAusenteDeEstudianteInexistente() {
+        var sinPersonas = new SeleccionService(Optional.empty(), Optional.of(periodos), Optional.of(oferta), detalles);
+        assertThatThrownBy(() -> sinPersonas.validar(new SeleccionRequest("E", 1, List.of(1))))
+                .isInstanceOf(SeleccionService.CatalogoNoDisponible.class);
+        verifyNoInteractions(periodos, detalles, oferta);
     }
 
     @Test void aceptaConsecutivasYMismaAsignaturaSinFechaComunReal() {
@@ -74,5 +96,12 @@ class SeleccionServiceTest {
         grupo(2,10,0,1,2);
         assertThatThrownBy(() -> validar(2)).isInstanceOf(BusinessRuleException.class);
         assertThatThrownBy(() -> validar(3)).isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test void periodoInexistenteNoConsultaGruposNiMatriculas() {
+        var solicitud = new SeleccionRequest("E", 2, List.of(1));
+        assertThatThrownBy(() -> servicio.validar(solicitud))
+                .isInstanceOf(ResourceNotFoundException.class).hasMessageContaining("no encontrado");
+        verifyNoInteractions(detalles, oferta);
     }
 }
