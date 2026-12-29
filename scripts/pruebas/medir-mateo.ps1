@@ -13,9 +13,8 @@ try {
     $argumentos += @(
         "-Dtest=TesoreriaServiceTest,CuentaServiceTest,RubroServiceTest,EmisionComprobanteServiceTest,CertificadoServiceTest,ReporteServiceTest,DocumentoPdfTest",
         "clean",
-        "org.jacoco:jacoco-maven-plugin:0.8.14:prepare-agent",
         "test",
-        "org.jacoco:jacoco-maven-plugin:0.8.14:report"
+        "org.jacoco:jacoco-maven-plugin:0.8.13:report"
     )
     if ($env:OS -eq "Windows_NT") {
         & .\mvnw.cmd @argumentos
