@@ -450,6 +450,10 @@ class SeguridadIntegrationTest {
                 """, Boolean.class, perfilLector);
 
         assertThat(permisoCrear).isTrue();
+        assertThat(jdbc.queryForObject("""
+                select count(*) from auditoria where id_usuario=? and operacion='CONFIGURAR'
+                and entidad='permiso_perfil' and id_registro=?
+                """, Integer.class, usuarioAdmin, perfilLector + ":matricula")).isEqualTo(1);
     }
 
     @Test
@@ -528,6 +532,32 @@ class SeguridadIntegrationTest {
         assertThat(login(cliente(), lector).statusCode()).isEqualTo(204);
     }
 
+    private void comprobarAltaRechazada(String json, int estado, String motivo, String secreto) throws Exception {
+        var c = cliente();
+        assertThat(login(c, admin).statusCode()).isEqualTo(204);
+        var respuesta = enviarJson(c, "POST", "/api/v1/usuarios", json, csrf(c));
+        assertThat(respuesta.statusCode()).isEqualTo(estado);
+        assertThat(respuesta.body()).contains(motivo).doesNotContain(secreto);
+        assertThat(jdbc.queryForObject("select count(*) from usuario where identificador=?",
+                Integer.class, "nuevo-test-" + sufijo)).isZero();
+        assertThat(jdbc.queryForObject("""
+                select count(*) from auditoria where id_usuario=? and entidad='usuario' and operacion='CREAR'
+                """, Integer.class, usuarioAdmin)).isZero();
+    }
+
+    @Test
+    void rechazaCorreoDuplicadoAunqueCambienMayusculas() throws Exception {
+        String json = nuevoUsuarioJson().replace("nuevo-test-" + sufijo + "@example.invalid",
+                lector + "@EXAMPLE.INVALID");
+        comprobarAltaRechazada(json, 409, "correo", password);
+    }
+
+    @Test
+    void limitaContrasenaPorBytesUtf8() throws Exception {
+        String larga = "ñ".repeat(37);
+        comprobarAltaRechazada(nuevoUsuarioJson().replace(password, larga), 422, "longitud", larga);
+    }
+
     @Test
     void vinculoInvalidoNoPersiste() throws Exception {
         var c = cliente();
@@ -602,5 +632,50 @@ class SeguridadIntegrationTest {
                 String.class, usuarioAdmin, usuarioLector);
         assertThat(hashes).hasSize(2).doesNotHaveDuplicates()
                 .allMatch(hash -> passwordEncoder.matches(password, hash));
+    }
+
+    @Test
+    void identificadorDesconocidoNoAbreSesion() throws Exception {
+        try (var c = cliente()) {
+            var rechazo = login(c, "ausente-" + sufijo);
+            assertThat(rechazo.statusCode()).isEqualTo(401);
+            assertThat(rechazo.body()).isEmpty();
+            assertThat(get(c, "/api/v1/auth/me").statusCode()).isEqualTo(401);
+        }
+    }
+
+    @Test
+    void lectorConsultaSuPerfilYPermisosSinExponerCredenciales() throws Exception {
+        try (var c = cliente()) {
+            assertThat(login(c, lector).statusCode()).isEqualTo(204);
+            var usuario = get(c, "/api/v1/usuarios/" + usuarioLector);
+            assertThat(usuario.statusCode()).isEqualTo(200);
+            var datos = JsonPath.parse(usuario.body());
+            assertThat(datos.<String>read("$.identificador")).isEqualTo(lector);
+            assertThat(datos.<Integer>read("$.idPerfil")).isEqualTo(perfilLector);
+            assertThat(usuario.body()).doesNotContain(password, "hashContrasena", "$2a$");
+
+            var perfiles = get(c, "/api/v1/perfiles");
+            assertThat(perfiles.statusCode()).isEqualTo(200);
+            String filtro = "$[?(@.idPerfil == " + perfilLector + ")].nombre";
+            assertThat(JsonPath.parse(perfiles.body()).<java.util.List<String>>read(filtro))
+                    .containsExactly("LECTOR_TEST_" + sufijo);
+
+            var permisos = get(c, "/api/v1/permisos/" + perfilLector);
+            assertThat(permisos.statusCode()).isEqualTo(200);
+            var lista = JsonPath.parse(permisos.body());
+            assertThat(lista.<java.util.List<String>>read("$[*].modulo")).containsExactly("seguridad");
+            assertThat(lista.<Boolean>read("$[0].leer")).isTrue();
+            assertThat(lista.<Boolean>read("$[0].crear")).isFalse();
+        }
+    }
+
+    @Test
+    void recursosAusentesNoSeConfundenConListasVacias() throws Exception {
+        try (var c = cliente()) {
+            assertThat(login(c, admin).statusCode()).isEqualTo(204);
+            assertThat(get(c, "/api/v1/usuarios/2147483647").statusCode()).isEqualTo(404);
+            assertThat(get(c, "/api/v1/permisos/2147483647").statusCode()).isEqualTo(404);
+        }
     }
 }
